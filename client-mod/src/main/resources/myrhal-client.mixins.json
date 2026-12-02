@@ -3,5 +3,6 @@
   "package": "fr.myrhal.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": ["PackMixin", "PackRepositoryMixin"],
+  "client": ["GuiMixin"],
   "injectors": { "defaultRequire": 1 }
 }
