@@ -30,10 +30,15 @@ public class MyrhalClient implements ClientModInitializer {
         }
         if (target == null) return;
         int y = target.getY();
+        int left = target.getX();
+        int right = target.getX() + target.getWidth();
         int shift = target.getHeight() + 4;
         buttons.remove(target);
+        // Ne remonte que les boutons de la colonne centrale (pas le texte
+        // « Copyright Mojang » en bas à droite).
         for (AbstractWidget w : buttons) {
-            if (w.getY() > y) w.setY(w.getY() - shift);
+            boolean sameColumn = w.getX() < right && w.getX() + w.getWidth() > left;
+            if (w.getY() > y && sameColumn) w.setY(w.getY() - shift);
         }
     }
 }

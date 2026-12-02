@@ -1,5 +1,5 @@
 {
-  "modpackVersion": "0.2.1",
+  "modpackVersion": "0.2.2",
   "minecraft": "26.3",
   "fabricLoader": "0.20.1",
   "server": {
@@ -33,6 +33,6 @@
     "mods"
   ],
   "extraMods": [
-    "client-mod/build/libs/myrhal-client-1.0.1.jar"
+    "client-mod/build/libs/myrhal-client-1.0.2.jar"
   ]
 }
