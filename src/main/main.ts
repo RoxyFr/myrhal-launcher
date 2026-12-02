@@ -1,5 +1,4 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
-import { autoUpdater } from 'electron-updater';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,6 +7,8 @@ import { CONFIG } from './config';
 import { launchGame } from './launch';
 import { installGame, type Step } from './minecraft';
 import { fetchManifest, syncModpack } from './modpack';
+import { fetchNews } from './news';
+import { checkForUpdate, downloadUpdate, setupUpdater, updatesSupported } from './updater';
 import { gameDir } from './paths';
 import { loadSettings, memoryLimitMb, saveSettings, type Settings } from './settings';
 
@@ -28,10 +29,12 @@ function status(text: string, done?: number, total?: number) {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1040,
-    height: 640,
-    minWidth: 900,
-    minHeight: 580,
+    width: 1120,
+    height: 700,
+    minWidth: 960,
+    minHeight: 620,
+    frame: false,
+    show: false,
     backgroundColor: '#15110e',
     title: 'MYRHAL',
     icon: path.join(__dirname, 'renderer', 'logo-transparent.png'),
@@ -44,6 +47,7 @@ function createWindow() {
     },
   });
   win.removeMenu();
+  win.once('ready-to-show', () => win?.show());
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://')) shell.openExternal(url);
@@ -121,6 +125,17 @@ function registerIpc() {
       links: CONFIG.links,
     };
   });
+  ipcMain.handle('pack-info', async () => {
+    const m = await fetchManifest(CONFIG.manifestUrl).catch(() => null);
+    if (!m) return null;
+    return {
+      minecraft: m.minecraft,
+      fabric: m.fabricLoader,
+      modpack: m.modpackVersion,
+      mods: m.files.filter((f) => f.path.startsWith('mods/')).length,
+      server: m.server.address,
+    };
+  });
   ipcMain.handle('login', async () => {
     account = await login();
     return { name: account.name, uuid: account.uuid };
@@ -136,14 +151,16 @@ function registerIpc() {
     return shell.openPath(gameDir());
   });
   ipcMain.handle('open-link', (_e, key: keyof typeof CONFIG.links) => shell.openExternal(CONFIG.links[key]));
-  ipcMain.handle('install-update', () => autoUpdater.quitAndInstall());
-}
-
-function setupUpdater() {
-  if (!app.isPackaged) return;
-  autoUpdater.autoDownload = true;
-  autoUpdater.on('update-downloaded', (info) => send('update', info.version));
-  autoUpdater.checkForUpdates().catch(() => undefined);
+  ipcMain.handle('open-news', (_e, url: string) => {
+    if (typeof url === 'string' && url.startsWith(CONFIG.links.site)) return shell.openExternal(url);
+  });
+  ipcMain.handle('news', () => fetchNews().catch(() => []));
+  ipcMain.handle('update-check', () => checkForUpdate());
+  ipcMain.handle('update-download', () => downloadUpdate());
+  ipcMain.handle('update-supported', () => updatesSupported());
+  ipcMain.handle('win-minimize', () => win?.minimize());
+  ipcMain.handle('win-maximize', () => (win?.isMaximized() ? win.unmaximize() : win?.maximize()));
+  ipcMain.handle('win-close', () => win?.close());
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -156,7 +173,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     registerIpc();
     createWindow();
-    setupUpdater();
+    setupUpdater((s) => send('update', s));
   });
   app.on('window-all-closed', () => app.quit());
 }

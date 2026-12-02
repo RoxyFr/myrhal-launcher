@@ -8,7 +8,15 @@ const api = {
   saveSettings: (s: unknown) => ipcRenderer.invoke('settings', s),
   openGameDir: () => ipcRenderer.invoke('open-game-dir'),
   openLink: (key: string) => ipcRenderer.invoke('open-link', key),
-  installUpdate: () => ipcRenderer.invoke('install-update'),
+  openNews: (url: string) => ipcRenderer.invoke('open-news', url),
+  news: () => ipcRenderer.invoke('news'),
+  packInfo: () => ipcRenderer.invoke('pack-info'),
+  checkUpdate: () => ipcRenderer.invoke('update-check'),
+  downloadUpdate: () => ipcRenderer.invoke('update-download'),
+  updateSupported: () => ipcRenderer.invoke('update-supported'),
+  minimize: () => ipcRenderer.invoke('win-minimize'),
+  maximize: () => ipcRenderer.invoke('win-maximize'),
+  close: () => ipcRenderer.invoke('win-close'),
   on: (channel: 'status' | 'game' | 'update', cb: (payload: any) => void) => {
     ipcRenderer.on(channel, (_e, p) => cb(p));
   },

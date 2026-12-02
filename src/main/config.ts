@@ -6,6 +6,8 @@ export const CONFIG = {
   /** Manifeste du modpack (liste des fichiers à installer). */
   manifestUrl:
     'https://raw.githubusercontent.com/RoxyFr/myrhal-launcher/main/modpack/manifest.json',
+  /** Flux RSS des actualités du site officiel. */
+  newsUrl: 'https://roxyfr.github.io/myrhal-site/rss.xml',
   links: {
     site: 'https://roxyfr.github.io/myrhal-site/',
     discord: 'https://discord.gg/7UWvUwyk9R',

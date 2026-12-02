@@ -1,0 +1,2 @@
+- Nouvelle interface : barre de navigation, actualités du site, réglages en cartes, bouton Jouer redessiné.
+- Mises à jour du launcher : au démarrage, une fenêtre propose « Faire la mise à jour ». L'ancienne version est remplacée par la nouvelle, puis le launcher redémarre.

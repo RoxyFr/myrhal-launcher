@@ -23,7 +23,11 @@ Dernière version dans l'onglet [Releases](https://github.com/RoxyFr/myrhal-laun
 
 Sous Linux : rendre le fichier exécutable (clic droit → Propriétés → Exécutable,
 ou `chmod +x MYRHAL-Launcher-*.AppImage`), puis le lancer.
-Le launcher se met à jour tout seul.
+
+**Mises à jour** : à chaque démarrage, le launcher vérifie les Releases GitHub.
+Si une nouvelle version existe, une fenêtre propose « Faire la mise à jour » :
+la nouvelle AppImage remplace l'ancienne (même dossier), puis le launcher
+redémarre. Vérification manuelle : Réglages → « Rechercher une mise à jour ».
 
 ## Ce que fait le launcher
 
@@ -78,7 +82,8 @@ GitHub `MYRHAL_MOD_KEY`.
 
 ## Publier une version du launcher
 
-1. Changer `version` dans `package.json`.
+1. Changer `version` dans `package.json` et écrire les nouveautés dans
+   `build/release-notes.md` (affichées dans la fenêtre de mise à jour).
 2. `git tag vX.Y.Z && git push --tags`
 
 GitHub Actions compile l'AppImage et la publie dans une Release.

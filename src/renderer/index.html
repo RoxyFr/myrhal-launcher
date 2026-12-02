@@ -8,62 +8,171 @@
   <link rel="stylesheet" href="app.css" />
 </head>
 <body>
-  <div class="fond" aria-hidden="true"></div>
+  <!-- Fond : motif de cubes + lueurs + braises -->
+  <div class="fond" aria-hidden="true">
+    <div class="fond-cubes"></div>
+    <div class="fond-lueur"></div>
+    <canvas id="braises"></canvas>
+  </div>
 
-  <main class="cadre">
-    <section class="heros">
-      <img class="banniere" src="banniere-transparente.png" alt="MYRHAL" />
-      <p class="accroche">Serveur Minecraft MMORPG</p>
+  <!-- Barre de titre -->
+  <header class="titre">
+    <div class="titre-marque">
+      <img src="logo-transparent.png" alt="" />
+      <span>MYRHAL</span>
+    </div>
+    <div class="titre-actions">
+      <span class="pastille-version" id="version-launcher"></span>
+      <button class="fen" id="fen-min" aria-label="Réduire">
+        <svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg>
+      </button>
+      <button class="fen" id="fen-max" aria-label="Agrandir">
+        <svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" /></svg>
+      </button>
+      <button class="fen fen-fermer" id="fen-fermer" aria-label="Fermer">
+        <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" /></svg>
+      </button>
+    </div>
+  </header>
 
-      <div class="carte etat">
-        <h2>État du serveur</h2>
-        <p><span class="pastille"></span> En développement</p>
-        <p class="discret">Aucune adresse publique pour l'instant. Les nouvelles arrivent sur le Discord.</p>
-      </div>
+  <div class="corps">
+    <!-- Navigation -->
+    <nav class="nav" aria-label="Navigation">
+      <button class="nav-item actif" data-vue="accueil">
+        <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" /></svg>
+        <span>Accueil</span>
+      </button>
+      <button class="nav-item" data-vue="reglages">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
+        <span>Réglages</span>
+      </button>
+      <div class="nav-espace"></div>
+      <button class="nav-item nav-externe" data-link="discord" title="Discord MYRHAL">
+        <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" /></svg>
+        <span>Discord</span>
+      </button>
+      <button class="nav-item nav-externe" data-link="site" title="Site officiel">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+        <span>Site</span>
+      </button>
+    </nav>
 
-      <div class="liens">
-        <button class="btn btn-discord" data-link="discord">Discord</button>
-        <button class="btn" data-link="site">Site officiel</button>
-      </div>
-    </section>
-
-    <aside class="panneau">
-      <section class="bloc compte">
-        <h2>Compte</h2>
-        <div id="deconnecte">
-          <p class="discret">Connecte-toi avec le compte Microsoft qui possède Minecraft Java Edition.</p>
-          <button id="btn-login" class="btn btn-large">Se connecter avec Microsoft</button>
-        </div>
-        <div id="connecte" hidden>
-          <div class="joueur">
-            <span id="initiale" class="initiale"></span>
-            <span id="pseudo" class="pseudo"></span>
+    <main class="contenu">
+      <!-- Vue Accueil -->
+      <section class="vue" id="vue-accueil">
+        <div class="heros">
+          <img class="banniere" src="banniere-transparente.png" alt="MYRHAL" />
+          <p class="accroche">Serveur Minecraft MMORPG</p>
+          <div class="puces">
+            <span class="puce puce-dev"><span class="point"></span>Serveur en développement</span>
+            <span class="puce" id="puce-version" hidden></span>
           </div>
-          <button id="btn-logout" class="lien-discret">Se déconnecter</button>
+        </div>
+
+        <div class="actus">
+          <div class="actus-entete">
+            <h2>Dernières nouvelles</h2>
+            <button class="lien" data-link="site">Toutes les actualités →</button>
+          </div>
+          <div class="actus-liste" id="actus">
+            <div class="carte-actu squelette"></div>
+            <div class="carte-actu squelette"></div>
+            <div class="carte-actu squelette"></div>
+          </div>
         </div>
       </section>
 
-      <section class="bloc reglages">
-        <h2>Réglages</h2>
-        <label for="ram">Mémoire du jeu : <strong id="ram-val"></strong></label>
-        <input id="ram" type="range" min="2048" step="512" />
-        <button id="btn-dossier" class="lien-discret">Ouvrir le dossier du jeu</button>
-      </section>
+      <!-- Vue Réglages -->
+      <section class="vue" id="vue-reglages" hidden>
+        <h1 class="titre-vue">Réglages</h1>
+        <div class="grille-reglages">
+          <div class="carte">
+            <h2>Mémoire du jeu</h2>
+            <p class="discret">Mémoire maximale donnée à Minecraft. 4 Go suffisent en général ; laisse de la marge à ton système.</p>
+            <div class="ram">
+              <input id="ram" type="range" min="2048" step="512" aria-label="Mémoire du jeu" />
+              <strong id="ram-val"></strong>
+            </div>
+          </div>
 
-      <div class="jouer-zone">
-        <div id="maj" class="maj" hidden>
-          Mise à jour du launcher prête.
-          <button id="btn-maj" class="lien-discret">Redémarrer</button>
+          <div class="carte">
+            <h2>Compte</h2>
+            <p class="discret" id="compte-detail">Aucun compte connecté.</p>
+            <button class="btn btn-secondaire" id="btn-logout" hidden>Se déconnecter</button>
+          </div>
+
+          <div class="carte">
+            <h2>Fichiers du jeu</h2>
+            <p class="discret">Minecraft, Java et les mods MYRHAL sont installés dans un dossier séparé de ton .minecraft.</p>
+            <button class="btn btn-secondaire" id="btn-dossier">Ouvrir le dossier du jeu</button>
+          </div>
+
+          <div class="carte">
+            <h2>Launcher</h2>
+            <p class="discret">Version <strong id="version-reglages"></strong>. <span id="maj-etat-texte">Le launcher vérifie les mises à jour à chaque démarrage.</span></p>
+            <button class="btn btn-secondaire" id="btn-verifier">Rechercher une mise à jour</button>
+          </div>
         </div>
-        <div class="progression" aria-live="polite">
-          <div class="barre"><div id="barre" class="remplissage"></div></div>
-          <p id="statut" class="statut">Prêt</p>
-        </div>
-        <button id="btn-jouer" class="btn btn-jouer" disabled>Jouer</button>
+      </section>
+    </main>
+  </div>
+
+  <!-- Barre du bas : compte, progression, Jouer -->
+  <footer class="barre-jeu">
+    <div class="compte">
+      <div id="deconnecte" class="compte-deconnecte">
+        <button id="btn-login" class="btn btn-microsoft">
+          <svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" /><rect x="11" y="1" width="9" height="9" /><rect x="1" y="11" width="9" height="9" /><rect x="11" y="11" width="9" height="9" /></svg>
+          Se connecter avec Microsoft
+        </button>
       </div>
-      <p class="version">Launcher <span id="version"></span></p>
-    </aside>
-  </main>
+      <div id="connecte" class="compte-connecte" hidden>
+        <span id="initiale" class="avatar"></span>
+        <div>
+          <span class="compte-label">Connecté</span>
+          <strong id="pseudo" class="pseudo"></strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="progression" aria-live="polite">
+      <div class="progression-texte">
+        <span id="statut">Prêt à jouer</span>
+        <span id="pourcent"></span>
+      </div>
+      <div class="barre"><div id="barre" class="remplissage"></div></div>
+    </div>
+
+    <div class="jouer-bloc">
+      <button id="btn-jouer" class="btn-jouer" disabled>
+        <span class="jouer-texte">Jouer</span>
+      </button>
+      <span class="jouer-sous" id="jouer-sous">Minecraft · Fabric</span>
+    </div>
+  </footer>
+
+  <!-- Fenêtre de mise à jour -->
+  <div class="voile" id="maj" hidden>
+    <div class="modale" role="dialog" aria-modal="true" aria-labelledby="maj-titre">
+      <div class="modale-icone">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+      </div>
+      <h2 id="maj-titre">Mise à jour disponible</h2>
+      <p class="maj-versions"><span id="maj-actuelle"></span> <span class="fleche">→</span> <strong id="maj-nouvelle"></strong></p>
+      <div class="maj-notes" id="maj-notes" hidden></div>
+      <p class="discret" id="maj-explication">La nouvelle version remplace l'ancienne, puis le launcher redémarre tout seul.</p>
+      <div class="maj-progression" id="maj-progression" hidden>
+        <div class="barre"><div id="maj-barre" class="remplissage"></div></div>
+        <span id="maj-pourcent">0 %</span>
+      </div>
+      <div class="modale-actions" id="maj-actions">
+        <button class="btn btn-secondaire" id="maj-plus-tard">Plus tard</button>
+        <button class="btn btn-or" id="maj-faire">Faire la mise à jour</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="alert" hidden></div>
 
   <script src="app.js"></script>
 </body>

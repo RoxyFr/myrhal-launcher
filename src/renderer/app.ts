@@ -7,97 +7,289 @@ declare global {
 }
 
 const api = window.myrhal;
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-
-const els = {
-  deconnecte: $('deconnecte'),
-  connecte: $('connecte'),
-  pseudo: $('pseudo'),
-  initiale: $('initiale'),
-  login: $<HTMLButtonElement>('btn-login'),
-  logout: $<HTMLButtonElement>('btn-logout'),
-  ram: $<HTMLInputElement>('ram'),
-  ramVal: $('ram-val'),
-  dossier: $<HTMLButtonElement>('btn-dossier'),
-  jouer: $<HTMLButtonElement>('btn-jouer'),
-  barre: $('barre'),
-  statut: $('statut'),
-  version: $('version'),
-  maj: $('maj'),
-  btnMaj: $<HTMLButtonElement>('btn-maj'),
-};
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 let connected = false;
 let running = false;
+let accountName = '';
 
-function setStatus(text: string, error = false) {
-  els.statut.textContent = text;
-  els.statut.classList.toggle('erreur', error);
-}
-
-function setProgress(done?: number, total?: number) {
-  els.barre.style.width = total ? `${Math.round(((done ?? 0) / total) * 100)}%` : '0';
-}
-
-function refresh() {
-  els.deconnecte.hidden = connected;
-  els.connecte.hidden = !connected;
-  els.jouer.disabled = !connected || running;
-  els.login.disabled = running;
-}
-
-function setAccount(acc: { name: string } | null) {
-  connected = !!acc;
-  if (acc) {
-    els.pseudo.textContent = acc.name;
-    els.initiale.textContent = acc.name.charAt(0).toUpperCase();
-  }
-  refresh();
-}
-
-function formatRam(mb: number) {
-  return `${(mb / 1024).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Go`;
-}
+/* ---------- Utilitaires ---------- */
 
 function message(e: unknown): string {
   const raw = e instanceof Error ? e.message : String(e);
   return raw.replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
 }
 
+let toastTimer: number | undefined;
+function toast(text: string) {
+  const t = $('toast');
+  t.textContent = text;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => (t.hidden = true), 7000);
+}
+
+function setStatus(text: string, error = false) {
+  const s = $('statut');
+  s.textContent = text;
+  s.classList.toggle('erreur', error);
+}
+
+function setProgress(done?: number, total?: number, indeterminate = false) {
+  const bar = $('barre');
+  bar.classList.toggle('indetermine', indeterminate);
+  const pct = total ? Math.round(((done ?? 0) / total) * 100) : 0;
+  bar.style.width = `${pct}%`;
+  $('pourcent').textContent = total ? `${pct} %` : '';
+}
+
+function refresh() {
+  $('deconnecte').hidden = connected;
+  $('connecte').hidden = !connected;
+  $<HTMLButtonElement>('btn-jouer').disabled = !connected || running;
+  $<HTMLButtonElement>('btn-login').disabled = running;
+  $('btn-logout').hidden = !connected || running;
+  $('compte-detail').textContent = connected
+    ? `Connecté en tant que ${accountName} (compte Microsoft).`
+    : 'Aucun compte connecté.';
+}
+
+function setAccount(acc: { name: string } | null) {
+  connected = !!acc;
+  accountName = acc?.name ?? '';
+  if (acc) {
+    $('pseudo').textContent = acc.name;
+    $('initiale').textContent = acc.name.charAt(0).toUpperCase();
+  }
+  refresh();
+}
+
+/* ---------- Navigation ---------- */
+
+function showView(name: string) {
+  document.querySelectorAll<HTMLElement>('.vue').forEach((v) => (v.hidden = v.id !== `vue-${name}`));
+  document
+    .querySelectorAll<HTMLButtonElement>('.nav-item[data-vue]')
+    .forEach((b) => b.classList.toggle('actif', b.dataset.vue === name));
+}
+
+/* ---------- Actualités ---------- */
+
+function formatDate(d: string) {
+  const date = new Date(d);
+  return isNaN(+date) ? '' : date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+async function loadNews() {
+  const list = $('actus');
+  const items: { title: string; link: string; summary: string; date: string }[] = await api.news();
+  list.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement('div');
+    empty.className = 'carte-actu';
+    empty.innerHTML = '<span class="actu-titre"></span><span class="actu-resume"></span>';
+    empty.querySelector('.actu-titre')!.textContent = 'Actualités indisponibles';
+    empty.querySelector('.actu-resume')!.textContent = 'Vérifie ta connexion, ou retrouve les nouvelles sur le site et le Discord.';
+    list.append(empty);
+    return;
+  }
+  for (const n of items) {
+    const card = document.createElement('button');
+    card.className = 'carte-actu';
+    const date = document.createElement('span');
+    date.className = 'actu-date';
+    date.textContent = formatDate(n.date);
+    const title = document.createElement('span');
+    title.className = 'actu-titre';
+    title.textContent = n.title;
+    const sum = document.createElement('span');
+    sum.className = 'actu-resume';
+    sum.textContent = n.summary;
+    card.append(date, title, sum);
+    card.addEventListener('click', () => api.openNews(n.link));
+    list.append(card);
+  }
+}
+
+/* ---------- Réglages ---------- */
+
+function formatRam(mb: number) {
+  return `${(mb / 1024).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Go`;
+}
+
+function paintRange(input: HTMLInputElement) {
+  const p = ((+input.value - +input.min) / (+input.max - +input.min)) * 100;
+  input.style.setProperty('--p', `${p}%`);
+}
+
+/* ---------- Mise à jour ---------- */
+
+type UpdateState =
+  | { state: 'none' | 'checking' | 'installing' }
+  | { state: 'available'; version: string; current: string; notes: string }
+  | { state: 'downloading'; percent: number }
+  | { state: 'error'; message: string };
+
+let manualCheck = false;
+
+function onUpdate(u: UpdateState) {
+  const modal = $('maj');
+  const etat = $('maj-etat-texte');
+  switch (u.state) {
+    case 'checking':
+      etat.textContent = 'Recherche de mise à jour…';
+      break;
+    case 'none':
+      etat.textContent = 'Le launcher est à jour.';
+      if (manualCheck) toast('Le launcher est déjà à jour.');
+      manualCheck = false;
+      break;
+    case 'available':
+      $('maj-actuelle').textContent = `v${u.current}`;
+      $('maj-nouvelle').textContent = `v${u.version}`;
+      $('maj-notes').textContent = u.notes;
+      $('maj-notes').hidden = !u.notes;
+      $('maj-progression').hidden = true;
+      $('maj-actions').hidden = false;
+      $('maj-titre').textContent = 'Mise à jour disponible';
+      $('maj-explication').textContent =
+        "La nouvelle version remplace l'ancienne, puis le launcher redémarre tout seul.";
+      etat.textContent = `Version ${u.version} disponible.`;
+      modal.hidden = false;
+      break;
+    case 'downloading':
+      $('maj-actions').hidden = true;
+      $('maj-progression').hidden = false;
+      $('maj-titre').textContent = 'Téléchargement de la mise à jour';
+      $('maj-barre').style.width = `${u.percent}%`;
+      $('maj-pourcent').textContent = `${u.percent} %`;
+      break;
+    case 'installing':
+      $('maj-titre').textContent = 'Installation…';
+      $('maj-barre').style.width = '100%';
+      $('maj-pourcent').textContent = '100 %';
+      $('maj-explication').textContent = 'Le launcher va redémarrer dans un instant.';
+      break;
+    case 'error':
+      if (!modal.hidden || manualCheck) toast(`Mise à jour impossible : ${u.state === 'error' ? u.message : ''}`);
+      modal.hidden = true;
+      etat.textContent = 'La dernière recherche de mise à jour a échoué.';
+      manualCheck = false;
+      break;
+  }
+}
+
+/* ---------- Braises animées ---------- */
+
+function embers() {
+  const canvas = $<HTMLCanvasElement>('braises');
+  const ctx = canvas.getContext('2d')!;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  type P = { x: number; y: number; r: number; vy: number; vx: number; a: number; life: number };
+  let ps: P[] = [];
+  const resize = () => {
+    canvas.width = innerWidth * devicePixelRatio;
+    canvas.height = innerHeight * devicePixelRatio;
+  };
+  resize();
+  addEventListener('resize', resize);
+  const spawn = (): P => ({
+    x: Math.random() * canvas.width,
+    y: canvas.height + Math.random() * 40,
+    r: (Math.random() * 1.6 + 0.6) * devicePixelRatio,
+    vy: (Math.random() * 0.35 + 0.15) * devicePixelRatio,
+    vx: (Math.random() - 0.5) * 0.15 * devicePixelRatio,
+    a: Math.random() * 0.5 + 0.25,
+    life: 0,
+  });
+  ps = Array.from({ length: 38 }, () => ({ ...spawn(), y: Math.random() * canvas.height }));
+  const tick = () => {
+    if (!running) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of ps) {
+        p.life += 0.01;
+        p.y -= p.vy;
+        p.x += p.vx + Math.sin(p.life * 2) * 0.12;
+        if (p.y < -10) Object.assign(p, spawn());
+        const fade = Math.min(1, p.y / (canvas.height * 0.6));
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(233, 199, 123, ${p.a * fade})`;
+        ctx.shadowColor = 'rgba(233, 180, 90, 0.9)';
+        ctx.shadowBlur = 8 * devicePixelRatio;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+/* ---------- Démarrage ---------- */
+
 async function main() {
+  embers();
   const init = await api.init();
-  els.version.textContent = init.version;
+  $('version-launcher').textContent = `v${init.version}`;
+  $('version-reglages').textContent = init.version;
   setAccount(init.account);
 
-  els.ram.max = String(init.memoryLimitMb);
-  els.ram.value = String(init.settings.maxMemoryMb);
-  els.ramVal.textContent = formatRam(init.settings.maxMemoryMb);
-  els.ram.addEventListener('input', () => (els.ramVal.textContent = formatRam(+els.ram.value)));
-  els.ram.addEventListener('change', async () => {
-    const s = await api.saveSettings({ maxMemoryMb: +els.ram.value });
-    els.ram.value = String(s.maxMemoryMb);
-    els.ramVal.textContent = formatRam(s.maxMemoryMb);
+  // Fenêtre
+  $('fen-min').addEventListener('click', () => api.minimize());
+  $('fen-max').addEventListener('click', () => api.maximize());
+  $('fen-fermer').addEventListener('click', () => api.close());
+
+  // Navigation
+  document.querySelectorAll<HTMLButtonElement>('.nav-item[data-vue]').forEach((b) =>
+    b.addEventListener('click', () => showView(b.dataset.vue!)),
+  );
+  document.querySelectorAll<HTMLButtonElement>('[data-link]').forEach((b) =>
+    b.addEventListener('click', () => api.openLink(b.dataset.link!)),
+  );
+
+  // Mémoire
+  const ram = $<HTMLInputElement>('ram');
+  ram.max = String(init.memoryLimitMb);
+  ram.value = String(init.settings.maxMemoryMb);
+  $('ram-val').textContent = formatRam(init.settings.maxMemoryMb);
+  paintRange(ram);
+  ram.addEventListener('input', () => {
+    $('ram-val').textContent = formatRam(+ram.value);
+    paintRange(ram);
+  });
+  ram.addEventListener('change', async () => {
+    const s = await api.saveSettings({ maxMemoryMb: +ram.value });
+    ram.value = String(s.maxMemoryMb);
+    $('ram-val').textContent = formatRam(s.maxMemoryMb);
+    paintRange(ram);
   });
 
-  els.login.addEventListener('click', async () => {
-    els.login.disabled = true;
+  // Compte
+  $('btn-login').addEventListener('click', async () => {
+    $<HTMLButtonElement>('btn-login').disabled = true;
     setStatus('Connexion à Microsoft…');
+    setProgress(0, 0, true);
     try {
       setAccount(await api.login());
-      setStatus('Prêt');
+      setStatus('Prêt à jouer');
     } catch (e) {
-      setStatus(`Connexion impossible : ${message(e)}`, true);
+      setStatus('Prêt à jouer');
+      toast(`Connexion impossible : ${message(e)}`);
     }
+    setProgress();
     refresh();
   });
-  els.logout.addEventListener('click', async () => {
+  $('btn-logout').addEventListener('click', async () => {
     await api.logout();
     setAccount(null);
   });
+  $('btn-dossier').addEventListener('click', () => api.openGameDir());
 
-  els.jouer.addEventListener('click', async () => {
+  // Jouer
+  $('btn-jouer').addEventListener('click', async () => {
     running = true;
     refresh();
+    setProgress(0, 0, true);
     try {
       await api.play();
     } catch (e) {
@@ -107,23 +299,46 @@ async function main() {
       refresh();
     }
   });
-
-  els.dossier.addEventListener('click', () => api.openGameDir());
-  document.querySelectorAll<HTMLButtonElement>('[data-link]').forEach((b) =>
-    b.addEventListener('click', () => api.openLink(b.dataset.link!)),
-  );
-  els.btnMaj.addEventListener('click', () => api.installUpdate());
-
   api.on('status', ({ text, done, total }) => {
-    setStatus(text + (total ? ` ${done}/${total}` : ''));
-    setProgress(done, total);
+    setStatus(text);
+    setProgress(done, total, !total);
   });
   api.on('game', (state) => {
     running = state === 'started';
-    if (!running) setProgress();
+    setProgress();
+    if (running) setStatus('En jeu — bon voyage en Myrhal !');
     refresh();
   });
-  api.on('update', () => (els.maj.hidden = false));
+
+  // Mises à jour
+  api.on('update', onUpdate);
+  $('maj-faire').addEventListener('click', async () => {
+    onUpdate({ state: 'downloading', percent: 0 });
+    try {
+      await api.downloadUpdate();
+    } catch (e) {
+      onUpdate({ state: 'error', message: message(e) });
+    }
+  });
+  $('maj-plus-tard').addEventListener('click', () => ($('maj').hidden = true));
+  const supported = await api.updateSupported();
+  $<HTMLButtonElement>('btn-verifier').disabled = !supported;
+  if (!supported) $('maj-etat-texte').textContent = 'Mises à jour automatiques disponibles uniquement dans l’AppImage.';
+  $('btn-verifier').addEventListener('click', () => {
+    manualCheck = true;
+    api.checkUpdate();
+  });
+  api.checkUpdate();
+
+  // Infos du modpack et actualités (en arrière-plan)
+  api.packInfo().then((p) => {
+    if (!p) return;
+    $('jouer-sous').textContent = `Minecraft ${p.minecraft} · Fabric · ${p.mods} mods`;
+    const puce = $('puce-version');
+    puce.textContent = `Modpack ${p.modpack}`;
+    puce.hidden = false;
+  });
+  loadNews().catch(() => undefined);
 }
 
 main().catch((e) => setStatus(message(e), true));
