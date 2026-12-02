@@ -1,0 +1,21 @@
+/**
+ * Réglages fixes du launcher.
+ * Ce qui n'est pas encore décidé pour le serveur est marqué « PROVISOIRE ».
+ */
+export const CONFIG = {
+  /** Manifeste du modpack (liste des fichiers à installer). */
+  manifestUrl:
+    'https://raw.githubusercontent.com/RoxyFr/myrhal-launcher/main/modpack/manifest.json',
+  links: {
+    site: 'https://roxyfr.github.io/myrhal-site/',
+    discord: 'https://discord.gg/7UWvUwyk9R',
+  },
+  /**
+   * Identifiant d'application Microsoft utilisé pour la connexion.
+   * Valeur par défaut de la bibliothèque msmc. À remplacer par l'identifiant
+   * de l'application Azure MYRHAL une fois validée par Mojang.
+   */
+  microsoftClientId: '00000000402b5328',
+  /** Mémoire par défaut donnée au jeu (Mo). */
+  defaultMaxMemoryMb: 4096,
+} as const;

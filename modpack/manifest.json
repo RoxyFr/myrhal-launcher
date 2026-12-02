@@ -1,0 +1,220 @@
+{
+  "formatVersion": 1,
+  "modpackVersion": "0.1.0",
+  "minecraft": "26.3",
+  "fabricLoader": "0.20.1",
+  "server": {
+    "address": null
+  },
+  "files": [
+    {
+      "path": "mods/AmbientSounds_FABRIC_v6.3.11_mc26.3.jar",
+      "sha1": "fff553cf5aef69026b1b25d1435da39e9097a2f3",
+      "size": 84825097,
+      "url": "https://cdn.modrinth.com/data/fM515JnW/versions/LFUkYKC1/AmbientSounds_FABRIC_v6.3.11_mc26.3.jar"
+    },
+    {
+      "path": "mods/CreativeCore_FABRIC_v2.14.25_mc26.3.jar",
+      "sha1": "4d28a1ccab6a6d6709472ee3fb23c6e06f291830",
+      "size": 1422746,
+      "url": "https://cdn.modrinth.com/data/OsZiaDHq/versions/pB8O6fTf/CreativeCore_FABRIC_v2.14.25_mc26.3.jar"
+    },
+    {
+      "path": "mods/ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar",
+      "sha1": "a0d802d2cb010a5054c72f1ccf248433b6e0bafb",
+      "size": 609574,
+      "url": "https://cdn.modrinth.com/data/ohNO6lps/versions/JpKvrr9J/ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar"
+    },
+    {
+      "path": "mods/VanillaTooltips-fabric-26.3-3.0.0.jar",
+      "sha1": "051a26f99f4c2d720641b09c8815ff288a6e7016",
+      "size": 112427,
+      "url": "https://cdn.modrinth.com/data/6dAzZc0S/versions/s1ILqmzg/VanillaTooltips-fabric-26.3-3.0.0.jar"
+    },
+    {
+      "path": "mods/a_good_place-26.3-1.3.9-fabric.jar",
+      "sha1": "f8fa51b3c9b91597ef061257f5eaa0971291b6a7",
+      "size": 91903,
+      "url": "https://cdn.modrinth.com/data/BwPeriwJ/versions/pdT3PrDD/a_good_place-26.3-1.3.9-fabric.jar"
+    },
+    {
+      "path": "mods/appleskin-fabric-mc26.3-3.0.10.jar",
+      "sha1": "3d19e40c5f97186857db98e622c01c2cd0030497",
+      "size": 180194,
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/PHjDtQay/appleskin-fabric-mc26.3-3.0.10.jar"
+    },
+    {
+      "path": "mods/baguettelib-26.3-Fabric-2.0.8.jar",
+      "sha1": "9a7395f94864ee022de8fa00c5506690652320fd",
+      "size": 106523,
+      "url": "https://cdn.modrinth.com/data/OfKzpbRU/versions/T7PHIuOE/baguettelib-26.3-Fabric-2.0.8.jar"
+    },
+    {
+      "path": "mods/cloth-config-26.3.158.jar",
+      "sha1": "af17510e82adc4ce8bd82c8239f890b5bae8ac45",
+      "size": 1134982,
+      "url": "https://mediafilez.forgecdn.net/files/8884/63/cloth-config-26.3.158.jar"
+    },
+    {
+      "path": "mods/entity_model_features-3.3.15-26.3-fabric.jar",
+      "sha1": "119998973307a177bfcd78a1c64ec523e372bd07",
+      "size": 677760,
+      "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/nFpkhGzf/entity_model_features-3.3.15-26.3-fabric.jar"
+    },
+    {
+      "path": "mods/entity_texture_features-7.2.8-26.3-fabric.jar",
+      "sha1": "6768605286eb7f6719702dacf3390a838d20f141",
+      "size": 806738,
+      "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/tQx5oshc/entity_texture_features-7.2.8-26.3-fabric.jar"
+    },
+    {
+      "path": "mods/entityculling-fabric-1.12.2-mc26.3.jar",
+      "sha1": "56c3a85e1e665526861a701e6fcd0d65e922dd11",
+      "size": 1522839,
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/42iHT1ru/entityculling-fabric-1.12.2-mc26.3.jar"
+    },
+    {
+      "path": "mods/fabric-api-0.167.0+26.3.jar",
+      "sha1": "5784ccebbac7ad1729da9c4f7207d2f2e96e73ee",
+      "size": 1849354,
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/lPHkrIVF/fabric-api-0.167.0%2B26.3.jar"
+    },
+    {
+      "path": "mods/fallingleaves-2.0.8+26.3.jar",
+      "sha1": "029c64703879734d7d325449852e0bf9309f3b8c",
+      "size": 181764,
+      "url": "https://cdn.modrinth.com/data/WhbRG4iK/versions/5i0SxXxj/fallingleaves-2.0.8%2B26.3.jar"
+    },
+    {
+      "path": "mods/fwa+26.3-1.3.12.jar",
+      "sha1": "7509101d010c9780fdae2ac239574983bdba5b9d",
+      "size": 223260,
+      "url": "https://cdn.modrinth.com/data/IAzUFvS6/versions/pix9gypk/fwa%2B26.3-1.3.12.jar"
+    },
+    {
+      "path": "mods/iris-fabric-1.11.7+mc26.3.jar",
+      "sha1": "fa03640ba1e4ef2f7ae3619c6373a06e46d0ba2c",
+      "size": 2850938,
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/vTN4NRGW/iris-fabric-1.11.7%2Bmc26.3.jar"
+    },
+    {
+      "path": "mods/lambdynamiclights-4.13.0+26.3.jar",
+      "sha1": "18c8ab40f03219bfcf809a83db6e3958ed8bb866",
+      "size": 1345715,
+      "url": "https://cdn.modrinth.com/data/yBW8D80W/versions/rylKnJ4M/lambdynamiclights-4.13.0%2B26.3.jar"
+    },
+    {
+      "path": "mods/libjf-26.3.2.jar",
+      "sha1": "095f5941fd526530f5ad27293198c09f3b17e9ed",
+      "size": 1758379,
+      "url": "https://cdn.modrinth.com/data/WKwQAwke/versions/vUThiK23/libjf-26.3.2.jar"
+    },
+    {
+      "path": "mods/mmorpg-core-1.0.150.jar",
+      "sha1": "a33c0898501e8922cfbf6eb6863535775e6c03d7",
+      "size": 8429271,
+      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/mmorpg-core-1.0.150.jar.bin",
+      "encrypted": true
+    },
+    {
+      "path": "mods/modmenu-21.0.2.jar",
+      "sha1": "6c28c979161e173bf4225acf61c9d67813e02402",
+      "size": 864098,
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/Gu63yAGP/modmenu-21.0.2.jar"
+    },
+    {
+      "path": "mods/mru-1.0.45-26.3-fabric.jar",
+      "sha1": "16e1a68a934919e4d2f94fec33cad9b5f44e2d42",
+      "size": 169134,
+      "url": "https://cdn.modrinth.com/data/SNVQ2c0g/versions/22Tvjurn/mru-1.0.45%2B26.3-fabric.jar"
+    },
+    {
+      "path": "mods/particular-26.3-Fabric-1.6.1.jar",
+      "sha1": "e55f73a0ed9f0c54a6470f117b4202ffb2c1bbfd",
+      "size": 374548,
+      "url": "https://cdn.modrinth.com/data/pYFUU6cq/versions/L9QVxoJh/particular-26.3-Fabric-1.6.1.jar"
+    },
+    {
+      "path": "mods/placeholder-api-3.2.0+26.3.jar",
+      "sha1": "4c455faa6333dbaef72cedbb91fe4a2a03176741",
+      "size": 254959,
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/lXytLqWj/placeholder-api-3.2.0%2B26.3.jar"
+    },
+    {
+      "path": "mods/puzzle-fabric-2.3.1+26.3.jar",
+      "sha1": "323a50c8f8385d366985d1e67f73d3c595199448",
+      "size": 97291,
+      "url": "https://cdn.modrinth.com/data/3IuO68q1/versions/zLgrUpvu/puzzle-fabric-2.3.1%2B26.3.jar"
+    },
+    {
+      "path": "mods/respackopts-26.3.0.jar",
+      "sha1": "57aaafb29cac9fc0f17fed16124fa9e42fb7c65d",
+      "size": 944457,
+      "url": "https://cdn.modrinth.com/data/TiF5QWZY/versions/Whg3OJJA/respackopts-26.3.0.jar"
+    },
+    {
+      "path": "mods/sodium-fabric-0.9.2+mc26.3.jar",
+      "sha1": "9acfe851e36f4fb27d7c5baa224e8bd4e0334283",
+      "size": 1908068,
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/bAZQdGpg/sodium-fabric-0.9.2%2Bmc26.3.jar"
+    },
+    {
+      "path": "mods/sounds-2.6.0+26.3-fabric.jar",
+      "sha1": "77a7f6a76045979687f60cdf3766767ff0d1a977",
+      "size": 8143246,
+      "url": "https://cdn.modrinth.com/data/ZouiUX7t/versions/QCFPBvDa/sounds-2.6.0%2B26.3-fabric.jar"
+    },
+    {
+      "path": "mods/spatial-gui-1.12.0-hotfix-26.3-fabric.jar",
+      "sha1": "df56c03c0d3f540716fc8af5a17bb912114c636e",
+      "size": 777538,
+      "url": "https://cdn.modrinth.com/data/zLBn2IE4/versions/ftH16uMQ/spatial-gui-1.12.0-hotfix%2B26.3-fabric.jar"
+    },
+    {
+      "path": "mods/voicechat-fabric-2.6.27+26.3.jar",
+      "sha1": "23442735927fe3839650196c0656eb82b0322d87",
+      "size": 5611159,
+      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/x9jLR94Q/voicechat-fabric-2.6.27%2B26.3.jar"
+    },
+    {
+      "path": "mods/yet_another_config_lib_v3-3.9.7+26.3-fabric.jar",
+      "sha1": "e54d86dd4a78f95cd6ec0309d96fae01e661c00d",
+      "size": 1125377,
+      "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/s9SjoFu1/yet_another_config_lib_v3-3.9.7%2B26.3-fabric.jar"
+    },
+    {
+      "path": "resourcepacks/A Good Place Sample Pack.zip",
+      "sha1": "e9cbbf3cb1a446e3efc4ff433cb6e46ac2462fe6",
+      "size": 15592,
+      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/a-good-place-sample-pack.zip"
+    },
+    {
+      "path": "resourcepacks/AppleSkin x Sapixcraft r0.3.zip",
+      "sha1": "0cc44220369e4774c5497cd2afe3f11a86e93106",
+      "size": 289766,
+      "url": "https://cdn.modrinth.com/data/QpEGiCNn/versions/kzZ1Rb0P/AppleSkin%20x%20Sapixcraft%20r0.3.zip"
+    },
+    {
+      "path": "resourcepacks/Sapixcraft-32x-r1.9a-26.3.zip",
+      "sha1": "885a8ef375f71a99be280924935cfe98366af3f8",
+      "size": 12969090,
+      "url": "https://cdn.modrinth.com/data/oJsAuUoE/versions/1JA2TTZi/Sapixcraft%2032x%20r1.9a%2026.3.zip"
+    },
+    {
+      "path": "shaderpacks/ComplementaryUnbound_r5.10.zip",
+      "sha1": "7a9a6b667b89d6b442837c5c367cd6cc8356b400",
+      "size": 567391,
+      "url": "https://cdn.modrinth.com/data/R6NEzAwj/versions/QJiYQisE/ComplementaryUnbound_r5.10.zip"
+    }
+  ],
+  "managedDirs": [
+    "mods"
+  ],
+  "defaultResourcePacks": [
+    "vanilla",
+    "a_good_place:default_animations",
+    "file/A Good Place Sample Pack.zip",
+    "file/AppleSkin x Sapixcraft r0.3.zip",
+    "file/Sapixcraft-32x-r1.9a-26.3.zip"
+  ]
+}

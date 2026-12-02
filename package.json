@@ -1,0 +1,69 @@
+{
+  "name": "myrhal-launcher",
+  "productName": "MYRHAL Launcher",
+  "version": "0.1.0",
+  "description": "Launcher officiel du serveur Minecraft MYRHAL",
+  "main": "dist/main.js",
+  "author": "RoxyFr",
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "^5.3.0",
+    "@fontsource/cinzel": "^5.3.0",
+    "@xmcl/core": "2.16.2",
+    "electron-updater": "^6.8.11",
+    "msmc": "^5.0.5"
+  },
+  "overrides": {
+    "@xmcl/core": "2.16.2",
+    "@xmcl/yauzl": "2.10.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc",
+    "start": "npm run build && electron .",
+    "dist:linux": "npm run build && electron-builder --linux AppImage --publish never",
+    "modpack": "node scripts/modpack.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RoxyFr/myrhal-launcher.git"
+  },
+  "build": {
+    "appId": "fr.myrhal.launcher",
+    "productName": "MYRHAL Launcher",
+    "artifactName": "MYRHAL-Launcher-${version}.${ext}",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Game",
+      "icon": "build/icon.png",
+      "executableName": "myrhal-launcher",
+      "synopsis": "Launcher officiel du serveur Minecraft MYRHAL"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "RoxyFr",
+        "repo": "myrhal-launcher",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

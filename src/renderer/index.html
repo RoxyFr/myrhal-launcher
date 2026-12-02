@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'" />
+  <title>MYRHAL</title>
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="fond" aria-hidden="true"></div>
+
+  <main class="cadre">
+    <section class="heros">
+      <img class="banniere" src="banniere-transparente.png" alt="MYRHAL" />
+      <p class="accroche">Serveur Minecraft MMORPG</p>
+
+      <div class="carte etat">
+        <h2>État du serveur</h2>
+        <p><span class="pastille"></span> En développement</p>
+        <p class="discret">Aucune adresse publique pour l'instant. Les nouvelles arrivent sur le Discord.</p>
+      </div>
+
+      <div class="liens">
+        <button class="btn btn-discord" data-link="discord">Discord</button>
+        <button class="btn" data-link="site">Site officiel</button>
+      </div>
+    </section>
+
+    <aside class="panneau">
+      <section class="bloc compte">
+        <h2>Compte</h2>
+        <div id="deconnecte">
+          <p class="discret">Connecte-toi avec le compte Microsoft qui possède Minecraft Java Edition.</p>
+          <button id="btn-login" class="btn btn-large">Se connecter avec Microsoft</button>
+        </div>
+        <div id="connecte" hidden>
+          <div class="joueur">
+            <span id="initiale" class="initiale"></span>
+            <span id="pseudo" class="pseudo"></span>
+          </div>
+          <button id="btn-logout" class="lien-discret">Se déconnecter</button>
+        </div>
+      </section>
+
+      <section class="bloc reglages">
+        <h2>Réglages</h2>
+        <label for="ram">Mémoire du jeu : <strong id="ram-val"></strong></label>
+        <input id="ram" type="range" min="2048" step="512" />
+        <button id="btn-dossier" class="lien-discret">Ouvrir le dossier du jeu</button>
+      </section>
+
+      <div class="jouer-zone">
+        <div id="maj" class="maj" hidden>
+          Mise à jour du launcher prête.
+          <button id="btn-maj" class="lien-discret">Redémarrer</button>
+        </div>
+        <div class="progression" aria-live="polite">
+          <div class="barre"><div id="barre" class="remplissage"></div></div>
+          <p id="statut" class="statut">Prêt</p>
+        </div>
+        <button id="btn-jouer" class="btn btn-jouer" disabled>Jouer</button>
+      </div>
+      <p class="version">Launcher <span id="version"></span></p>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

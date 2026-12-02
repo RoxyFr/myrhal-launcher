@@ -1,0 +1,22 @@
+{
+  "modpackVersion": "0.1.0",
+  "minecraft": "26.3",
+  "fabricLoader": "0.20.1",
+  "server": { "address": null },
+  "excludeMods": ["Essential_*", "replaymod-*", "BetterCapes-*"],
+  "encrypt": ["mmorpg-core-*.jar"],
+  "resourcePacks": [
+    "A Good Place Sample Pack.zip",
+    "AppleSkin x Sapixcraft r0.3.zip",
+    "Sapixcraft-32x-r1.9a-26.3.zip"
+  ],
+  "enabledResourcePacks": [
+    "vanilla",
+    "a_good_place:default_animations",
+    "file/A Good Place Sample Pack.zip",
+    "file/AppleSkin x Sapixcraft r0.3.zip",
+    "file/Sapixcraft-32x-r1.9a-26.3.zip"
+  ],
+  "shaderPacks": ["ComplementaryUnbound_r5.10.zip"],
+  "managedDirs": ["mods"]
+}

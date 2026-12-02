@@ -1,0 +1,106 @@
+# MYRHAL Launcher
+
+Launcher officiel du serveur Minecraft **MYRHAL** (MMORPG, en développement).
+
+Il installe Minecraft, Fabric, Java et tous les mods du serveur, puis lance le jeu.
+Le joueur n'a rien d'autre à installer.
+
+- Site : https://roxyfr.github.io/myrhal-site/
+- Discord : https://discord.gg/7UWvUwyk9R
+
+> **Statut :** serveur en développement. L'adresse du serveur n'existe pas
+> encore : tant qu'elle n'est pas renseignée, le launcher ouvre le menu
+> principal du jeu sans connexion automatique.
+
+## Télécharger
+
+Dernière version dans l'onglet [Releases](https://github.com/RoxyFr/myrhal-launcher/releases/latest).
+
+| Système | Fichier | État |
+|---|---|---|
+| Linux 64 bits | `MYRHAL-Launcher-x.y.z.AppImage` | disponible |
+| Windows 10/11 | `.exe` | prévu plus tard |
+
+Sous Linux : rendre le fichier exécutable (clic droit → Propriétés → Exécutable,
+ou `chmod +x MYRHAL-Launcher-*.AppImage`), puis le lancer.
+Le launcher se met à jour tout seul.
+
+## Ce que fait le launcher
+
+1. Connexion avec un compte **Microsoft** possédant Minecraft Java Edition.
+2. Lecture du manifeste [`modpack/manifest.json`](modpack/manifest.json).
+3. Installation ou mise à jour de :
+   - Minecraft **26.3** et Fabric Loader **0.20.1** ;
+   - Java officiel de Mojang (version demandée par le jeu) ;
+   - les mods, packs de ressources et le shader du modpack.
+4. Lancement du jeu (connexion directe au serveur dès que son adresse existe).
+
+Dossier du jeu : `~/.local/share/myrhal` (Linux), `%APPDATA%\.myrhal` (Windows).
+Il est séparé du `.minecraft` habituel.
+
+⚠ Le dossier `mods` est géré par le launcher : un mod ajouté à la main y est
+supprimé au lancement suivant.
+
+## Contenu du modpack
+
+- **Mods** : MMORPG Core (mod du serveur) + 28 mods publics (Fabric API, Sodium,
+  Iris, Simple Voice Chat…). Liste exacte dans le manifeste.
+- **Packs de ressources activés** : A Good Place Sample Pack, AppleSkin x
+  Sapixcraft, Sapixcraft 32x.
+- **Shader** : Complementary Unbound, installé mais désactivé (à activer dans
+  Options → Vidéo → Shaders si le PC le permet).
+
+Les mods publics sont téléchargés directement depuis Modrinth ou CurseForge.
+Seuls le mod MYRHAL et le petit pack « A Good Place Sample Pack » sont hébergés
+dans la Release [`modpack`](https://github.com/RoxyFr/myrhal-launcher/releases/tag/modpack).
+
+Le mod MYRHAL y est **chiffré** (AES-256-GCM). Cela empêche seulement de le
+récupérer directement depuis GitHub : une fois installé, il est en clair dans
+le dossier `mods` du joueur.
+
+## Mettre à jour le modpack
+
+Depuis l'instance Prism Launcher de référence :
+
+```bash
+npm run modpack -- ~/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Baltmods
+gh release upload modpack modpack/out/* --clobber
+git add modpack && git commit -m "Modpack : …" && git push
+```
+
+Réglages (mods exclus, packs activés, version, adresse du serveur) :
+[`modpack/source.json`](modpack/source.json). Les joueurs reçoivent la mise à
+jour au prochain clic sur « Jouer » (sans nouvelle version du launcher).
+
+La clé de chiffrement n'est jamais dans le dépôt : elle est dans
+`~/.config/myrhal-launcher/mod-key` (machine de RoxyFr) et dans le secret
+GitHub `MYRHAL_MOD_KEY`.
+
+## Publier une version du launcher
+
+1. Changer `version` dans `package.json`.
+2. `git tag vX.Y.Z && git push --tags`
+
+GitHub Actions compile l'AppImage et la publie dans une Release.
+
+## Développement
+
+Node 22. Electron + TypeScript, bundle esbuild.
+
+```bash
+npm ci
+npm start                 # compile et ouvre le launcher
+npm run typecheck
+npm run dist:linux        # AppImage locale dans release/
+```
+
+Test sans compte Microsoft (local uniquement, solo hors ligne) :
+`MYRHAL_OFFLINE_TEST=Pseudo npm start`.
+
+## À faire / provisoire
+
+- Adresse du serveur : **non définie** (`server.address` dans `modpack/source.json`).
+- Connexion Microsoft : utilise pour l'instant l'identifiant d'application par
+  défaut de la bibliothèque `msmc`. À remplacer par une application Azure MYRHAL
+  validée par Mojang (`src/main/config.ts`).
+- Version Windows (`.exe`) : prévue.

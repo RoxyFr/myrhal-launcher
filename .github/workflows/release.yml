@@ -1,0 +1,45 @@
+name: Build et publication
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+        env:
+          MYRHAL_MOD_KEY: ${{ secrets.MYRHAL_MOD_KEY }}
+
+      - name: AppImage (sans publication)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: npx electron-builder --linux AppImage --publish never
+
+      - name: AppImage + Release GitHub
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: npx electron-builder --linux AppImage --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MYRHAL-Launcher-linux
+          path: release/*.AppImage
+          retention-days: 7
