@@ -1,2 +1,2 @@
-- Nouvelle interface : barre de navigation, actualités du site, réglages en cartes, bouton Jouer redessiné.
-- Mises à jour du launcher : au démarrage, une fenêtre propose « Faire la mise à jour ». L'ancienne version est remplacée par la nouvelle, puis le launcher redémarre.
+- Version Windows : installateur .exe (raccourcis sur le bureau et dans le menu Démarrer, mises à jour automatiques).
+- Tests automatiques d'installation sur Windows et Linux à chaque version.

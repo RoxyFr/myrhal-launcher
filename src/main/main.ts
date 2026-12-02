@@ -170,6 +170,7 @@ if (!app.requestSingleInstanceLock()) {
     if (win?.isMinimized()) win.restore();
     win?.focus();
   });
+  if (process.platform === 'win32') app.setAppUserModelId('fr.myrhal.launcher');
   app.whenReady().then(() => {
     registerIpc();
     createWindow();

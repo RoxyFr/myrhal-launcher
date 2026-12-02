@@ -33,6 +33,16 @@ await build({
   define: { __MOD_KEY__: JSON.stringify(modKey) },
 });
 
+// Test automatique d'installation (non inclus dans le launcher).
+await build({
+  ...common,
+  entryPoints: { smoke: 'src/smoke.ts' },
+  outdir: out,
+  format: 'cjs',
+  packages: 'external',
+  define: { __MOD_KEY__: JSON.stringify(modKey) },
+});
+
 await build({
   ...common,
   platform: 'browser',

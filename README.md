@@ -19,7 +19,12 @@ Dernière version dans l'onglet [Releases](https://github.com/RoxyFr/myrhal-laun
 | Système | Fichier | État |
 |---|---|---|
 | Linux 64 bits | `MYRHAL-Launcher-x.y.z.AppImage` | disponible |
-| Windows 10/11 | `.exe` | prévu plus tard |
+| Windows 10/11 64 bits | `MYRHAL-Launcher-Setup-x.y.z.exe` | disponible |
+
+Sous Windows : lancer l'installateur. Il s'installe sans droits administrateur
+et crée un raccourci sur le bureau. Le fichier n'étant pas signé, Windows
+peut afficher « Windows a protégé votre ordinateur » : cliquer sur
+« Informations complémentaires » puis « Exécuter quand même ».
 
 Sous Linux : rendre le fichier exécutable (clic droit → Propriétés → Exécutable,
 ou `chmod +x MYRHAL-Launcher-*.AppImage`), puis le lancer.
@@ -86,7 +91,8 @@ GitHub `MYRHAL_MOD_KEY`.
    `build/release-notes.md` (affichées dans la fenêtre de mise à jour).
 2. `git tag vX.Y.Z && git push --tags`
 
-GitHub Actions compile l'AppImage et la publie dans une Release.
+GitHub Actions teste l'installation (Linux et Windows), compile l'AppImage
+et l'installateur `.exe`, puis les publie dans la même Release.
 
 3. **Toujours** mettre à jour le site : `~/Projets/myrhal-site/src/config/launcher.ts`
    (`url`, `version`, `size` de chaque fichier + `version` et `releaseNotesUrl`),
@@ -112,4 +118,4 @@ Test sans compte Microsoft (local uniquement, solo hors ligne) :
 - Connexion Microsoft : utilise pour l'instant l'identifiant d'application par
   défaut de la bibliothèque `msmc`. À remplacer par une application Azure MYRHAL
   validée par Mojang (`src/main/config.ts`).
-- Version Windows (`.exe`) : prévue.
+- Signature de code Windows : absente (avertissement SmartScreen au premier lancement).

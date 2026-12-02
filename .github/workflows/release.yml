@@ -14,12 +14,10 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - run: npm ci
       - run: npm run typecheck
 
@@ -27,6 +25,11 @@ jobs:
         run: npm run build
         env:
           MYRHAL_MOD_KEY: ${{ secrets.MYRHAL_MOD_KEY }}
+
+      - name: Test d'installation (Minecraft, Fabric, Java, modpack)
+        run: node dist/smoke.js
+        env:
+          SMOKE_DIR: ${{ runner.temp }}/myrhal-smoke
 
       - name: AppImage (sans publication)
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
@@ -42,4 +45,56 @@ jobs:
         with:
           name: MYRHAL-Launcher-linux
           path: release/*.AppImage
+          retention-days: 7
+
+  windows:
+    runs-on: windows-latest
+    # Après Linux : les deux builds publient dans la même Release.
+    needs: linux
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          MYRHAL_MOD_KEY: ${{ secrets.MYRHAL_MOD_KEY }}
+
+      - name: Test d'installation (Minecraft, Fabric, Java, modpack)
+        run: node dist/smoke.js
+        env:
+          SMOKE_DIR: ${{ runner.temp }}\myrhal-smoke
+
+      - name: Installateur .exe (sans publication)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: npx electron-builder --win nsis --publish never
+
+      - name: Installateur .exe + Release GitHub
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: npx electron-builder --win nsis --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Test de l'installateur (installation silencieuse)
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem release\MYRHAL-Launcher-Setup-*.exe | Select-Object -First 1
+          Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\myrhal-launcher\MYRHAL Launcher.exe'
+          if (-not (Test-Path $exe)) { Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 1 | Out-Host; throw "Launcher non installé : $exe" }
+          Write-Host "Installé : $exe"
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 15
+          if ($p.HasExited) { throw "Le launcher s'est fermé au démarrage (code $($p.ExitCode))" }
+          Write-Host "Le launcher tourne (PID $($p.Id))"
+          Stop-Process -Id $p.Id -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MYRHAL-Launcher-windows
+          path: release/*.exe
           retention-days: 7

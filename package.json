@@ -1,7 +1,7 @@
 {
   "name": "myrhal-launcher",
   "productName": "MYRHAL Launcher",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Launcher officiel du serveur Minecraft MYRHAL",
   "main": "dist/main.js",
   "author": "RoxyFr",
@@ -25,7 +25,9 @@
     "typecheck": "tsc",
     "start": "npm run build && electron .",
     "dist:linux": "npm run build && electron-builder --linux AppImage --publish never",
-    "modpack": "node scripts/modpack.mjs"
+    "modpack": "node scripts/modpack.mjs",
+    "smoke": "node scripts/build.mjs && node dist/smoke.js",
+    "dist:win": "npm run build && electron-builder --win nsis --publish never"
   },
   "repository": {
     "type": "git",
@@ -41,6 +43,7 @@
     },
     "files": [
       "dist/**",
+      "!dist/smoke.js",
       "package.json"
     ],
     "linux": {
@@ -59,6 +62,30 @@
         "repo": "myrhal-launcher",
         "releaseType": "release"
       }
-    ]
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "MYRHAL-Launcher-Setup-${version}.${ext}",
+      "shortcutName": "MYRHAL Launcher",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": [
+        "fr_FR"
+      ],
+      "language": "1036"
+    }
   }
 }
