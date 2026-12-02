@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "modpackVersion": "0.1.1",
+  "modpackVersion": "0.1.2",
   "minecraft": "26.3",
   "fabricLoader": "0.20.1",
   "server": {
@@ -36,12 +36,6 @@
       "sha1": "f8fa51b3c9b91597ef061257f5eaa0971291b6a7",
       "size": 91903,
       "url": "https://cdn.modrinth.com/data/BwPeriwJ/versions/pdT3PrDD/a_good_place-26.3-1.3.9-fabric.jar"
-    },
-    {
-      "path": "mods/appleskin-fabric-mc26.3-3.0.10.jar",
-      "sha1": "3d19e40c5f97186857db98e622c01c2cd0030497",
-      "size": 180194,
-      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/PHjDtQay/appleskin-fabric-mc26.3-3.0.10.jar"
     },
     {
       "path": "mods/baguettelib-26.3-Fabric-2.0.8.jar",
@@ -110,6 +104,13 @@
       "url": "https://cdn.modrinth.com/data/WKwQAwke/versions/vUThiK23/libjf-26.3.2.jar"
     },
     {
+      "path": "mods/mmorpg-core-1.0.160.jar",
+      "sha1": "162d4b0becaf492273cf2d480c561f62153db433",
+      "size": 13939870,
+      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/mmorpg-core-1.0.160.jar.bin",
+      "encrypted": true
+    },
+    {
       "path": "mods/modmenu-21.0.2.jar",
       "sha1": "6c28c979161e173bf4225acf61c9d67813e02402",
       "size": 864098,
@@ -176,23 +177,10 @@
       "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/s9SjoFu1/yet_another_config_lib_v3-3.9.7%2B26.3-fabric.jar"
     },
     {
-      "path": "mods/mmorpg-core-1.0.156.jar",
-      "sha1": "934425b19115d03bc19185fcf3f894f7c095a85c",
-      "size": 11987358,
-      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/mmorpg-core-1.0.156.jar.bin",
-      "encrypted": true
-    },
-    {
       "path": "resourcepacks/A Good Place Sample Pack.zip",
       "sha1": "e9cbbf3cb1a446e3efc4ff433cb6e46ac2462fe6",
       "size": 15592,
       "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/a-good-place-sample-pack.zip"
-    },
-    {
-      "path": "resourcepacks/AppleSkin x Sapixcraft r0.3.zip",
-      "sha1": "0cc44220369e4774c5497cd2afe3f11a86e93106",
-      "size": 289766,
-      "url": "https://cdn.modrinth.com/data/QpEGiCNn/versions/kzZ1Rb0P/AppleSkin%20x%20Sapixcraft%20r0.3.zip"
     },
     {
       "path": "resourcepacks/Sapixcraft-32x-r1.9a-26.3.zip",
@@ -214,7 +202,6 @@
     "vanilla",
     "a_good_place:default_animations",
     "file/A Good Place Sample Pack.zip",
-    "file/AppleSkin x Sapixcraft r0.3.zip",
     "file/Sapixcraft-32x-r1.9a-26.3.zip"
   ]
 }
