@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "modpackVersion": "0.1.0",
+  "modpackVersion": "0.1.1",
   "minecraft": "26.3",
   "fabricLoader": "0.20.1",
   "server": {
@@ -110,13 +110,6 @@
       "url": "https://cdn.modrinth.com/data/WKwQAwke/versions/vUThiK23/libjf-26.3.2.jar"
     },
     {
-      "path": "mods/mmorpg-core-1.0.150.jar",
-      "sha1": "a33c0898501e8922cfbf6eb6863535775e6c03d7",
-      "size": 8429271,
-      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/mmorpg-core-1.0.150.jar.bin",
-      "encrypted": true
-    },
-    {
       "path": "mods/modmenu-21.0.2.jar",
       "sha1": "6c28c979161e173bf4225acf61c9d67813e02402",
       "size": 864098,
@@ -181,6 +174,13 @@
       "sha1": "e54d86dd4a78f95cd6ec0309d96fae01e661c00d",
       "size": 1125377,
       "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/s9SjoFu1/yet_another_config_lib_v3-3.9.7%2B26.3-fabric.jar"
+    },
+    {
+      "path": "mods/mmorpg-core-1.0.156.jar",
+      "sha1": "934425b19115d03bc19185fcf3f894f7c095a85c",
+      "size": 11987358,
+      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/mmorpg-core-1.0.156.jar.bin",
+      "encrypted": true
     },
     {
       "path": "resourcepacks/A Good Place Sample Pack.zip",

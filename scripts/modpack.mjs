@@ -1,6 +1,9 @@
 // Génère modpack/manifest.json à partir d'une instance Prism Launcher.
 //
-//   npm run modpack -- <dossier de l'instance>
+//   npm run modpack -- <dossier de l'instance> [--mod <fichier.jar>]...
+//
+// --mod : utilise ce .jar à la place du mod de même nom dans l'instance
+//         (pratique pour une nouvelle version du mod MYRHAL).
 //
 // - Les fichiers publiés sur Modrinth sont téléchargés depuis Modrinth.
 // - Les autres sont copiés dans modpack/out/ (chiffrés si listés dans
@@ -35,10 +38,29 @@ function encrypt(data) {
   return Buffer.concat([iv, c.update(data), c.final(), c.getAuthTag()]);
 }
 
+// Mods fournis à part (--mod <fichier.jar>) : remplacent la version de
+// l'instance qui porte le même nom (ex. mmorpg-core-1.0.156 remplace 1.0.150).
+const baseName = (f) => f.replace(/[-_+]v?\d[\w.+-]*\.jar$/i, '');
+const overrides = [];
+for (let i = 3; i < process.argv.length; i++) {
+  if (process.argv[i] === '--mod' && process.argv[i + 1]) overrides.push(path.resolve(process.argv[++i]));
+}
+for (const o of overrides) if (!fs.existsSync(o)) throw new Error(`Fichier introuvable : ${o}`);
+const overridden = new Set(overrides.map((o) => baseName(path.basename(o))));
+
 // Fichiers à inclure : [chemin relatif, chemin absolu]
 const entries = [];
 for (const f of fs.readdirSync(path.join(mc, 'mods')).sort()) {
-  if (f.endsWith('.jar') && !matches(f, src.excludeMods)) entries.push([`mods/${f}`, path.join(mc, 'mods', f)]);
+  if (!f.endsWith('.jar') || matches(f, src.excludeMods)) continue;
+  if (overridden.has(baseName(f))) {
+    console.log(`↻ remplacé : ${f}`);
+    continue;
+  }
+  entries.push([`mods/${f}`, path.join(mc, 'mods', f)]);
+}
+for (const o of overrides) {
+  console.log(`+ ajouté : ${path.basename(o)}`);
+  entries.push([`mods/${path.basename(o)}`, o]);
 }
 for (const f of src.resourcePacks) entries.push([`resourcepacks/${f}`, path.join(mc, 'resourcepacks', f)]);
 for (const f of src.shaderPacks) entries.push([`shaderpacks/${f}`, path.join(mc, 'shaderpacks', f)]);
