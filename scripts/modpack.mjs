@@ -41,7 +41,8 @@ function encrypt(data) {
 // Mods fournis à part (--mod <fichier.jar>) : remplacent la version de
 // l'instance qui porte le même nom (ex. mmorpg-core-1.0.156 remplace 1.0.150).
 const baseName = (f) => f.replace(/[-_+]v?\d[\w.+-]*\.jar$/i, '');
-const overrides = [];
+// Mods fournis par ce dépôt (ex. myrhal-client), listés dans « extraMods ».
+const overrides = (src.extraMods ?? []).map((m) => path.resolve(root, m));
 for (let i = 3; i < process.argv.length; i++) {
   if (process.argv[i] === '--mod' && process.argv[i + 1]) overrides.push(path.resolve(process.argv[++i]));
 }

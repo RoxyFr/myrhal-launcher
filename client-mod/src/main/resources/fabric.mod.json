@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "myrhal-client",
+  "version": "${version}",
+  "name": "MYRHAL Client",
+  "description": "Réglages client du serveur MYRHAL : pas de mode Solo, packs de ressources Sapixcraft et Myrhal obligatoires.",
+  "authors": ["RoxyFr"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/myrhal-client/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["fr.myrhal.client.MyrhalClient"]
+  },
+  "mixins": ["myrhal-client.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-screen-api-v1": "*"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "modpackVersion": "0.1.2",
+  "modpackVersion": "0.2.0",
   "minecraft": "26.3",
   "fabricLoader": "0.20.1",
   "server": {
@@ -16,18 +16,23 @@
   ],
   "resourcePacks": [
     "A Good Place Sample Pack.zip",
-    "Sapixcraft-32x-r1.9a-26.3.zip"
+    "Sapixcraft-32x-r1.9a-26.3.zip",
+    "Myrhal.zip"
   ],
   "enabledResourcePacks": [
     "vanilla",
     "a_good_place:default_animations",
     "file/A Good Place Sample Pack.zip",
-    "file/Sapixcraft-32x-r1.9a-26.3.zip"
+    "file/Sapixcraft-32x-r1.9a-26.3.zip",
+    "file/Myrhal.zip"
   ],
   "shaderPacks": [
     "ComplementaryUnbound_r5.10.zip"
   ],
   "managedDirs": [
     "mods"
+  ],
+  "extraMods": [
+    "client-mod/build/libs/myrhal-client-1.0.0.jar"
   ]
 }

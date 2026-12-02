@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "modpackVersion": "0.1.2",
+  "modpackVersion": "0.2.0",
   "minecraft": "26.3",
   "fabricLoader": "0.20.1",
   "server": {
@@ -177,6 +177,12 @@
       "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/s9SjoFu1/yet_another_config_lib_v3-3.9.7%2B26.3-fabric.jar"
     },
     {
+      "path": "mods/myrhal-client-1.0.0.jar",
+      "sha1": "1a3e0aa8df8efe416dcc4e8c4d347b77a466fe58",
+      "size": 129038,
+      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/myrhal-client-1.0.0.jar"
+    },
+    {
       "path": "resourcepacks/A Good Place Sample Pack.zip",
       "sha1": "e9cbbf3cb1a446e3efc4ff433cb6e46ac2462fe6",
       "size": 15592,
@@ -187,6 +193,12 @@
       "sha1": "885a8ef375f71a99be280924935cfe98366af3f8",
       "size": 12969090,
       "url": "https://cdn.modrinth.com/data/oJsAuUoE/versions/1JA2TTZi/Sapixcraft%2032x%20r1.9a%2026.3.zip"
+    },
+    {
+      "path": "resourcepacks/Myrhal.zip",
+      "sha1": "78acc469fb29ec8d4a3a3ebf9de91c6aa63e5b9a",
+      "size": 2369016,
+      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/myrhal.zip"
     },
     {
       "path": "shaderpacks/ComplementaryUnbound_r5.10.zip",
@@ -202,6 +214,7 @@
     "vanilla",
     "a_good_place:default_animations",
     "file/A Good Place Sample Pack.zip",
-    "file/Sapixcraft-32x-r1.9a-26.3.zip"
+    "file/Sapixcraft-32x-r1.9a-26.3.zip",
+    "file/Myrhal.zip"
   ]
 }
