@@ -3,40 +3,71 @@ package fr.myrhal.client;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
 public class MyrhalClient implements ClientModInitializer {
+    /**
+     * Adresse du serveur rejoint par le bouton « Jouer ».
+     * PROVISOIRE : hypixel.net pour les tests, en attendant le serveur MYRHAL.
+     */
+    public static final String SERVER_ADDRESS = "hypixel.net";
+    public static final String SERVER_NAME = "MYRHAL";
+
     @Override
     public void onInitializeClient() {
-        // Retire les boutons « Solo » et « Minecraft Realms » de l'écran titre
-        // et remonte les boutons suivants.
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof TitleScreen)) return;
+            // Retire « Solo » et « Minecraft Realms » et remonte les boutons suivants.
             removeButton(screen, "menu.singleplayer");
             removeButton(screen, "menu.online");
+            // « Multijoueur » devient « Jouer » (traduit) et rejoint directement le serveur.
+            replacePlayButton(screen);
         });
     }
 
-    private static void removeButton(net.minecraft.client.gui.screens.Screen screen, String key) {
-        var buttons = Screens.getWidgets(screen);
-        AbstractWidget target = null;
-        for (AbstractWidget w : buttons) {
-            if (w.getMessage().getContents() instanceof TranslatableContents t && t.getKey().equals(key)) {
-                target = w;
-                break;
-            }
+    private static AbstractWidget find(Screen screen, String key) {
+        for (AbstractWidget w : Screens.getWidgets(screen)) {
+            if (w.getMessage().getContents() instanceof TranslatableContents t && t.getKey().equals(key)) return w;
         }
+        return null;
+    }
+
+    private static void replacePlayButton(Screen screen) {
+        var widgets = Screens.getWidgets(screen);
+        AbstractWidget multiplayer = find(screen, "menu.multiplayer");
+        if (multiplayer == null) return;
+        Button play = Button.builder(Component.translatable("myrhal-client.menu.play"), b -> joinServer(screen))
+                .bounds(multiplayer.getX(), multiplayer.getY(), multiplayer.getWidth(), multiplayer.getHeight())
+                .build();
+        widgets.set(widgets.indexOf(multiplayer), play);
+    }
+
+    private static void joinServer(Screen parent) {
+        ServerData data = new ServerData(SERVER_NAME, SERVER_ADDRESS, ServerData.Type.OTHER);
+        ConnectScreen.startConnecting(parent, Minecraft.getInstance(), ServerAddress.parseString(SERVER_ADDRESS), data, false, null);
+    }
+
+    private static void removeButton(Screen screen, String key) {
+        var widgets = Screens.getWidgets(screen);
+        AbstractWidget target = find(screen, key);
         if (target == null) return;
         int y = target.getY();
         int left = target.getX();
         int right = target.getX() + target.getWidth();
         int shift = target.getHeight() + 4;
-        buttons.remove(target);
+        widgets.remove(target);
         // Ne remonte que les boutons de la colonne centrale (pas le texte
         // « Copyright Mojang » en bas à droite).
-        for (AbstractWidget w : buttons) {
+        for (AbstractWidget w : widgets) {
             boolean sameColumn = w.getX() < right && w.getX() + w.getWidth() > left;
             if (w.getY() > y && sameColumn) w.setY(w.getY() - shift);
         }

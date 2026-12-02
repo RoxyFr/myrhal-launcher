@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "modpackVersion": "0.2.2",
+  "modpackVersion": "0.3.0",
   "minecraft": "26.3",
   "fabricLoader": "0.20.1",
   "server": {
@@ -177,10 +177,10 @@
       "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/s9SjoFu1/yet_another_config_lib_v3-3.9.7%2B26.3-fabric.jar"
     },
     {
-      "path": "mods/myrhal-client-1.0.2.jar",
-      "sha1": "132f5a593378064565ab6989ad13799f503dedf7",
-      "size": 129601,
-      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/myrhal-client-1.0.2.jar"
+      "path": "mods/myrhal-client-1.1.0.jar",
+      "sha1": "53916b4f4022d0fcc0c9c92c48d61f303f81cdc8",
+      "size": 140692,
+      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/myrhal-client-1.1.0.jar"
     },
     {
       "path": "resourcepacks/A Good Place Sample Pack.zip",
