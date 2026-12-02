@@ -83,6 +83,10 @@ GitHub `MYRHAL_MOD_KEY`.
 
 GitHub Actions compile l'AppImage et la publie dans une Release.
 
+3. **Toujours** mettre à jour le site : `~/Projets/myrhal-site/src/config/launcher.ts`
+   (`url`, `version`, `size` de chaque fichier + `version` et `releaseNotesUrl`),
+   puis publier le site.
+
 ## Développement
 
 Node 22. Electron + TypeScript, bundle esbuild.
