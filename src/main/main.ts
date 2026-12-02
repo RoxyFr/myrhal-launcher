@@ -57,6 +57,22 @@ function createWindow() {
   win.on('closed', () => (win = null));
 }
 
+/** Dossier des journaux : ceux du jeu (latest.log…) et ceux du launcher. */
+function logsDir() {
+  return path.join(gameDir(), 'logs');
+}
+
+/** Note une erreur du launcher dans logs/launcher.txt. */
+function logError(e: unknown) {
+  try {
+    fs.mkdirSync(logsDir(), { recursive: true });
+    const text = e instanceof Error ? (e.stack ?? e.message) : String(e);
+    fs.appendFileSync(path.join(logsDir(), 'launcher.txt'), `[${new Date().toISOString()}] v${app.getVersion()} ${text}\n`);
+  } catch {
+    /* ignore */
+  }
+}
+
 function offlineAccount(name: string): Account {
   const uuid = crypto.createHash('md5').update(`OfflinePlayer:${name}`).digest('hex');
   return { name, uuid, accessToken: '0' };
@@ -97,7 +113,8 @@ async function play(): Promise<void> {
       server,
     });
 
-    const log = fs.createWriteStream(path.join(root, 'logs-launcher.txt'));
+    fs.mkdirSync(logsDir(), { recursive: true });
+    const log = fs.createWriteStream(path.join(logsDir(), 'jeu-launcher.txt'));
     proc.stdout?.pipe(log);
     proc.stderr?.pipe(log);
     send('game', 'started');
@@ -106,11 +123,12 @@ async function play(): Promise<void> {
     proc.on('exit', (code) => {
       busy = false;
       send('game', 'stopped');
-      status(code === 0 || code === null ? 'Prêt' : `Le jeu s'est arrêté (code ${code}). Journal : logs-launcher.txt`);
+      status(code === 0 || code === null ? 'Prêt' : `Le jeu s'est arrêté (code ${code}). Ouvre les logs dans les Réglages.`);
       win?.restore();
     });
   } catch (e) {
     busy = false;
+    logError(e);
     throw e;
   }
 }
@@ -148,6 +166,10 @@ function registerIpc() {
   });
   ipcMain.handle('play', () => play());
   ipcMain.handle('settings', (_e, s: Settings) => saveSettings(s));
+  ipcMain.handle('open-logs', () => {
+    fs.mkdirSync(logsDir(), { recursive: true });
+    return shell.openPath(logsDir());
+  });
   ipcMain.handle('open-game-dir', () => {
     fs.mkdirSync(gameDir(), { recursive: true });
     return shell.openPath(gameDir());

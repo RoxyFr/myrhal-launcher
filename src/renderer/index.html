@@ -109,6 +109,12 @@
           </div>
 
           <div class="carte">
+            <h2>Un problème ?</h2>
+            <p class="discret">Les logs contiennent les messages du jeu et du launcher. Envoie-les sur le Discord pour obtenir de l'aide.</p>
+            <button class="btn btn-secondaire" id="btn-logs">Ouvrir les logs</button>
+          </div>
+
+          <div class="carte">
             <h2>Launcher</h2>
             <p class="discret">Version <strong id="version-reglages"></strong>. <span id="maj-etat-texte">Le launcher vérifie les mises à jour à chaque démarrage.</span></p>
             <button class="btn btn-secondaire" id="btn-verifier">Rechercher une mise à jour</button>
@@ -139,6 +145,7 @@
     <div class="progression" aria-live="polite">
       <div class="progression-texte">
         <span id="statut">Prêt à jouer</span>
+        <button class="lien" id="btn-logs-erreur" hidden>Ouvrir les logs</button>
         <span id="pourcent"></span>
       </div>
       <div class="barre"><div id="barre" class="remplissage"></div></div>

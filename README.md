@@ -47,6 +47,9 @@ redémarre. Vérification manuelle : Réglages → « Rechercher une mise à jou
 Dossier du jeu : `~/.local/share/myrhal` (Linux), `%APPDATA%\.myrhal` (Windows).
 Il est séparé du `.minecraft` habituel.
 
+Logs : Réglages → « Ouvrir les logs » (dossier `logs` du jeu : `latest.log` de
+Minecraft, `jeu-launcher.txt`, `launcher.txt`).
+
 ⚠ Le dossier `mods` est géré par le launcher : un mod ajouté à la main y est
 supprimé au lancement suivant.
 
@@ -66,6 +69,15 @@ dans la Release [`modpack`](https://github.com/RoxyFr/myrhal-launcher/releases/t
 Le mod MYRHAL y est **chiffré** (AES-256-GCM). Cela empêche seulement de le
 récupérer directement depuis GitHub : une fois installé, il est en clair dans
 le dossier `mods` du joueur.
+
+## Mod client MYRHAL (`client-mod/`)
+
+Petit mod Fabric ajouté au modpack : retire « Solo » et « Realms », remplace
+« Multijoueur » par « Jouer » (traduit) qui rejoint directement le serveur
+(adresse provisoire : `SERVER_ADDRESS` dans `MyrhalClient.java`), cache la liste
+des serveurs, et verrouille les packs Myrhal (1er) et Sapixcraft (2e).
+Compilation : `cd client-mod && gradle build` (puis changer le nom du .jar dans
+`modpack/source.json` → `extraMods`).
 
 ## Mettre à jour le modpack
 

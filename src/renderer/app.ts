@@ -33,6 +33,7 @@ function setStatus(text: string, error = false) {
   const s = $('statut');
   s.textContent = text;
   s.classList.toggle('erreur', error);
+  $('btn-logs-erreur').hidden = !error && !/arrêté/.test(text);
 }
 
 function setProgress(done?: number, total?: number, indeterminate = false) {
@@ -312,6 +313,8 @@ async function main() {
     setAccount(null);
   });
   $('btn-dossier').addEventListener('click', () => api.openGameDir());
+  $('btn-logs').addEventListener('click', () => api.openLogs());
+  $('btn-logs-erreur').addEventListener('click', () => api.openLogs());
 
   // Jouer
   $('btn-jouer').addEventListener('click', async () => {

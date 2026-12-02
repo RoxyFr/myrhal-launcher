@@ -251,6 +251,7 @@ input[type='range']::-webkit-slider-thumb {
 
 .progression { min-width: 0; }
 .progression-texte { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--parchemin-doux); margin-bottom: 8px; }
+#btn-logs-erreur { flex: none; font-size: 13px; }
 #statut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #statut.erreur { color: #ec8d82; white-space: normal; user-select: text; }
 .barre { height: 6px; border-radius: 3px; background: rgb(239 227 200 / .08); overflow: hidden; }

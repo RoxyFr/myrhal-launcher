@@ -7,6 +7,7 @@ const api = {
   play: () => ipcRenderer.invoke('play'),
   saveSettings: (s: unknown) => ipcRenderer.invoke('settings', s),
   openGameDir: () => ipcRenderer.invoke('open-game-dir'),
+  openLogs: () => ipcRenderer.invoke('open-logs'),
   openLink: (key: string) => ipcRenderer.invoke('open-link', key),
   openNews: (url: string) => ipcRenderer.invoke('open-news', url),
   news: () => ipcRenderer.invoke('news'),

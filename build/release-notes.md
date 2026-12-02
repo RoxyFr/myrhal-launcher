@@ -1,2 +1,2 @@
-- Mémoire du jeu réglable jusqu'à 8 Go (avec un avertissement si ton PC risque d'en manquer).
-- La tête de ton skin Minecraft s'affiche à côté de ton pseudo.
+- Nouveau bouton « Ouvrir les logs » (Réglages, et sous la barre de progression en cas d'erreur) pour envoyer les journaux sur le Discord.
+- Les journaux du jeu et du launcher sont regroupés dans le dossier « logs » du jeu.
