@@ -148,11 +148,13 @@ function paintRange(input: HTMLInputElement) {
 
 type UpdateState =
   | { state: 'none' | 'checking' | 'installing' }
-  | { state: 'available'; version: string; current: string; notes: string }
+  | { state: 'available'; version: string; current: string; notes: string; manual?: boolean }
   | { state: 'downloading'; percent: number }
   | { state: 'error'; message: string };
 
 let manualCheck = false;
+/** macOS : pas de mise à jour automatique, on renvoie vers la page Téléchargement. */
+let manualUpdate = false;
 
 function onUpdate(u: UpdateState) {
   const modal = $('maj');
@@ -174,8 +176,11 @@ function onUpdate(u: UpdateState) {
       $('maj-progression').hidden = true;
       $('maj-actions').hidden = false;
       $('maj-titre').textContent = 'Mise à jour disponible';
-      $('maj-explication').textContent =
-        "La nouvelle version remplace l'ancienne, puis le launcher redémarre tout seul.";
+      manualUpdate = !!u.manual;
+      $('maj-faire').textContent = manualUpdate ? 'Télécharger la nouvelle version' : 'Faire la mise à jour';
+      $('maj-explication').textContent = manualUpdate
+        ? 'Télécharge le nouveau fichier .dmg, puis glisse MYRHAL Launcher dans Applications pour remplacer l’ancienne version.'
+        : "La nouvelle version remplace l'ancienne, puis le launcher redémarre tout seul.";
       etat.textContent = `Version ${u.version} disponible.`;
       modal.hidden = false;
       break;
@@ -344,6 +349,11 @@ async function main() {
   // Mises à jour
   api.on('update', onUpdate);
   $('maj-faire').addEventListener('click', async () => {
+    if (manualUpdate) {
+      await api.downloadUpdate();
+      $('maj').hidden = true;
+      return;
+    }
     onUpdate({ state: 'downloading', percent: 0 });
     try {
       await api.downloadUpdate();

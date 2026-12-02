@@ -1,2 +1,2 @@
-- Nouveau bouton « Ouvrir les logs » (Réglages, et sous la barre de progression en cas d'erreur) pour envoyer les journaux sur le Discord.
-- Les journaux du jeu et du launcher sont regroupés dans le dossier « logs » du jeu.
+- Version macOS : fichier .dmg universel (Mac Intel et Apple Silicon).
+- Sur Mac, quand une nouvelle version sort, le launcher propose de la télécharger (mise à jour manuelle).

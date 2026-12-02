@@ -1,7 +1,7 @@
 {
   "name": "myrhal-launcher",
   "productName": "MYRHAL Launcher",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Launcher officiel du serveur Minecraft MYRHAL",
   "main": "dist/main.js",
   "author": "RoxyFr",
@@ -27,7 +27,8 @@
     "dist:linux": "npm run build && electron-builder --linux AppImage --publish never",
     "modpack": "node scripts/modpack.mjs",
     "smoke": "node scripts/build.mjs && node dist/smoke.js",
-    "dist:win": "npm run build && electron-builder --win nsis --publish never"
+    "dist:win": "npm run build && electron-builder --win nsis --publish never",
+    "dist:mac": "npm run build && electron-builder --mac dmg --universal --publish never"
   },
   "repository": {
     "type": "git",
@@ -86,6 +87,25 @@
         "fr_FR"
       ],
       "language": "1036"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.games",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "MYRHAL-Launcher-${version}-mac.${ext}"
+    },
+    "dmg": {
+      "title": "MYRHAL Launcher",
+      "artifactName": "MYRHAL-Launcher-${version}-mac.${ext}"
     }
   }
 }
