@@ -1,11 +1,11 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import { autoUpdater } from 'electron-updater';
-import { launch } from '@xmcl/core';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { login, logout, restore, type Account } from './auth';
 import { CONFIG } from './config';
+import { launchGame } from './launch';
 import { installGame, type Step } from './minecraft';
 import { fetchManifest, syncModpack } from './modpack';
 import { gameDir } from './paths';
@@ -80,19 +80,16 @@ async function play(): Promise<void> {
     const server = manifest.server.address
       ? `${manifest.server.address}${manifest.server.port ? `:${manifest.server.port}` : ''}`
       : undefined;
-    const proc = await launch({
-      gamePath: root,
+    const proc = launchGame({
+      root,
       javaPath: game.javaPath,
-      version: game.versionId,
-      gameProfile: { name: account.name, id: account.uuid },
+      versionId: game.versionId,
+      name: account.name,
+      uuid: account.uuid,
       accessToken: account.accessToken,
-      userType: 'msa' as never,
-      launcherName: 'MYRHAL',
-      launcherBrand: 'MYRHAL',
-      minMemory: 1024,
-      maxMemory: settings.maxMemoryMb,
-      quickPlayMultiplayer: server,
-      extraExecOption: { detached: false },
+      userType: offlineTest ? 'legacy' : 'msa',
+      maxMemoryMb: settings.maxMemoryMb,
+      server,
     });
 
     const log = fs.createWriteStream(path.join(root, 'logs-launcher.txt'));

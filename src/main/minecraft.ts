@@ -8,8 +8,8 @@ const JAVA_RUNTIMES =
 const ASSETS_BASE = 'https://resources.download.minecraft.net';
 const FABRIC_META = 'https://meta.fabricmc.net/v2';
 
-type Rule = { action: 'allow' | 'disallow'; os?: { name?: string; arch?: string }; features?: object };
-interface Library {
+export type Rule = { action: 'allow' | 'disallow'; os?: { name?: string; arch?: string }; features?: object };
+export interface Library {
   name: string;
   url?: string;
   sha1?: string;
@@ -17,7 +17,7 @@ interface Library {
   rules?: Rule[];
   downloads?: { artifact?: { path: string; url: string; sha1: string; size: number } };
 }
-interface VersionJson {
+export interface VersionJson {
   id: string;
   inheritsFrom?: string;
   libraries: Library[];
@@ -31,7 +31,7 @@ export type Step = (label: string, progress?: Progress) => Progress;
 
 const osName = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'osx' : 'linux';
 
-function rulesAllow(rules?: Rule[]): boolean {
+export function rulesAllow(rules?: Rule[]): boolean {
   if (!rules?.length) return true;
   let allowed = false;
   for (const r of rules) {
@@ -45,7 +45,7 @@ function rulesAllow(rules?: Rule[]): boolean {
 }
 
 /** Chemin Maven : groupe:artefact:version[:classifier] → chemin du .jar */
-function mavenPath(name: string): string {
+export function mavenPath(name: string): string {
   const [group, artifact, version, classifier] = name.split(':');
   const file = `${artifact}-${version}${classifier ? `-${classifier}` : ''}.jar`;
   return [...group.split('.'), artifact, version, file].join('/');
