@@ -10,7 +10,8 @@ import { fetchManifest, syncModpack } from './modpack';
 import { fetchNews } from './news';
 import { checkForUpdate, downloadUpdate, setupUpdater, updatesSupported } from './updater';
 import { gameDir } from './paths';
-import { loadSettings, memoryLimitMb, saveSettings, type Settings } from './settings';
+import { loadSettings, memoryLimitMb, memorySafeMb, saveSettings, type Settings } from './settings';
+import { fetchSkin } from './skin';
 
 let win: BrowserWindow | null = null;
 let account: Account | null = null;
@@ -121,6 +122,7 @@ function registerIpc() {
       account: account && { name: account.name, uuid: account.uuid },
       settings: loadSettings(),
       memoryLimitMb: memoryLimitMb(),
+      memorySafeMb: memorySafeMb(),
       version: app.getVersion(),
       links: CONFIG.links,
     };
@@ -155,6 +157,11 @@ function registerIpc() {
     if (typeof url === 'string' && url.startsWith(CONFIG.links.site)) return shell.openExternal(url);
   });
   ipcMain.handle('news', () => fetchNews().catch(() => []));
+  ipcMain.handle('skin', () => {
+    // Mode test hors ligne : MYRHAL_TEST_SKIN_UUID permet d'afficher un skin réel.
+    const uuid = offlineTest ? process.env.MYRHAL_TEST_SKIN_UUID : account?.uuid;
+    return uuid ? fetchSkin(uuid) : null;
+  });
   ipcMain.handle('update-check', () => checkForUpdate());
   ipcMain.handle('update-download', () => downloadUpdate());
   ipcMain.handle('update-supported', () => updatesSupported());

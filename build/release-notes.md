@@ -1,2 +1,2 @@
-- Version Windows : installateur .exe (raccourcis sur le bureau et dans le menu Démarrer, mises à jour automatiques).
-- Tests automatiques d'installation sur Windows et Linux à chaque version.
+- Mémoire du jeu réglable jusqu'à 8 Go (avec un avertissement si ton PC risque d'en manquer).
+- La tête de ton skin Minecraft s'affiche à côté de ton pseudo.

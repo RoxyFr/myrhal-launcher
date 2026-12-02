@@ -10,6 +10,7 @@ const api = {
   openLink: (key: string) => ipcRenderer.invoke('open-link', key),
   openNews: (url: string) => ipcRenderer.invoke('open-news', url),
   news: () => ipcRenderer.invoke('news'),
+  skin: () => ipcRenderer.invoke('skin'),
   packInfo: () => ipcRenderer.invoke('pack-info'),
   checkUpdate: () => ipcRenderer.invoke('update-check'),
   downloadUpdate: () => ipcRenderer.invoke('update-download'),

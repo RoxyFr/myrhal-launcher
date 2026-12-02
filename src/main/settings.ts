@@ -10,13 +10,18 @@ export interface Settings {
 
 const file = () => path.join(dataDir(), 'reglages.json');
 
-/** Mémoire maximale proposée : RAM totale moins 2 Go pour le système. */
+/** Mémoire maximale réglable dans le launcher. */
 export function memoryLimitMb(): number {
+  return 8192;
+}
+
+/** Mémoire conseillée au maximum : RAM totale moins 2 Go pour le système. */
+export function memorySafeMb(): number {
   return Math.max(2048, Math.floor(os.totalmem() / 1024 / 1024 / 512) * 512 - 2048);
 }
 
 export function loadSettings(): Settings {
-  const defaults: Settings = { maxMemoryMb: Math.min(CONFIG.defaultMaxMemoryMb, memoryLimitMb()) };
+  const defaults: Settings = { maxMemoryMb: Math.min(CONFIG.defaultMaxMemoryMb, memorySafeMb()) };
   try {
     return { ...defaults, ...JSON.parse(fs.readFileSync(file(), 'utf8')) };
   } catch {

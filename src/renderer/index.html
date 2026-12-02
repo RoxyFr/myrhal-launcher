@@ -88,11 +88,12 @@
         <div class="grille-reglages">
           <div class="carte">
             <h2>Mémoire du jeu</h2>
-            <p class="discret">Mémoire maximale donnée à Minecraft. 4 Go suffisent en général ; laisse de la marge à ton système.</p>
+            <p class="discret">Mémoire maximale donnée à Minecraft, de 2 à 8 Go. 4 Go suffisent en général ; laisse de la marge à ton système.</p>
             <div class="ram">
               <input id="ram" type="range" min="2048" step="512" aria-label="Mémoire du jeu" />
               <strong id="ram-val"></strong>
             </div>
+            <p class="alerte" id="ram-alerte" hidden></p>
           </div>
 
           <div class="carte">
@@ -127,7 +128,7 @@
         </button>
       </div>
       <div id="connecte" class="compte-connecte" hidden>
-        <span id="initiale" class="avatar"></span>
+        <span class="avatar"><canvas id="tete" width="64" height="64" hidden></canvas><span id="initiale"></span></span>
         <div>
           <span class="compte-label">Connecté</span>
           <strong id="pseudo" class="pseudo"></strong>

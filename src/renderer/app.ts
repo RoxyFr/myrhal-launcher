@@ -60,8 +60,29 @@ function setAccount(acc: { name: string } | null) {
   if (acc) {
     $('pseudo').textContent = acc.name;
     $('initiale').textContent = acc.name.charAt(0).toUpperCase();
+    showHead(null);
+    api.skin().then(showHead).catch(() => undefined);
   }
   refresh();
+}
+
+/** Affiche la tête du skin (visage + couche du chapeau), sinon l'initiale. */
+function showHead(skin: string | null) {
+  const canvas = $<HTMLCanvasElement>('tete');
+  canvas.hidden = true;
+  $('initiale').hidden = false;
+  if (!skin) return;
+  const img = new Image();
+  img.onload = () => {
+    const ctx = canvas.getContext('2d')!;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, 64, 64);
+    ctx.drawImage(img, 8, 8, 8, 8, 0, 0, 64, 64);
+    ctx.drawImage(img, 40, 8, 8, 8, 0, 0, 64, 64);
+    canvas.hidden = false;
+    $('initiale').hidden = true;
+  };
+  img.src = skin;
 }
 
 /* ---------- Navigation ---------- */
@@ -253,9 +274,16 @@ async function main() {
   ram.value = String(init.settings.maxMemoryMb);
   $('ram-val').textContent = formatRam(init.settings.maxMemoryMb);
   paintRange(ram);
+  const ramWarning = () => {
+    const al = $('ram-alerte');
+    al.hidden = +ram.value <= init.memorySafeMb;
+    al.textContent = `Au-delà de ${formatRam(init.memorySafeMb)}, ton ordinateur risque de manquer de mémoire et de ralentir.`;
+  };
+  ramWarning();
   ram.addEventListener('input', () => {
     $('ram-val').textContent = formatRam(+ram.value);
     paintRange(ram);
+    ramWarning();
   });
   ram.addEventListener('change', async () => {
     const s = await api.saveSettings({ maxMemoryMb: +ram.value });
@@ -323,7 +351,7 @@ async function main() {
   $('maj-plus-tard').addEventListener('click', () => ($('maj').hidden = true));
   const supported = await api.updateSupported();
   $<HTMLButtonElement>('btn-verifier').disabled = !supported;
-  if (!supported) $('maj-etat-texte').textContent = 'Mises à jour automatiques disponibles uniquement dans l’AppImage.';
+  if (!supported) $('maj-etat-texte').textContent = 'Mises à jour automatiques disponibles uniquement dans la version installée.';
   $('btn-verifier').addEventListener('click', () => {
     manualCheck = true;
     api.checkUpdate();
