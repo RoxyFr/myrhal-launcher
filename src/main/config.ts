@@ -8,12 +8,12 @@ export const CONFIG = {
     process.env.MYRHAL_MANIFEST_URL ||
     'https://raw.githubusercontent.com/RoxyFr/myrhal-launcher/main/modpack/manifest.json',
   /** Flux RSS des actualités du site officiel. */
-  newsUrl: 'https://roxyfr.github.io/myrhal-site/rss.xml',
+  newsUrl: 'https://roxyfr.github.io/Myrhal/rss.xml',
   /** Dépôt GitHub du launcher (Releases). */
   githubRepo: 'RoxyFr/myrhal-launcher',
   links: {
-    site: 'https://roxyfr.github.io/myrhal-site/',
-    download: 'https://roxyfr.github.io/myrhal-site/telechargement/',
+    site: 'https://roxyfr.github.io/Myrhal/',
+    download: 'https://roxyfr.github.io/Myrhal/telechargement/',
     discord: 'https://discord.gg/7UWvUwyk9R',
   },
   /**

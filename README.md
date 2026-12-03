@@ -5,7 +5,7 @@ Launcher officiel du serveur Minecraft **MYRHAL** (MMORPG, en développement).
 Il installe Minecraft, Fabric, Java et tous les mods du serveur, puis lance le jeu.
 Le joueur n'a rien d'autre à installer.
 
-- Site : https://roxyfr.github.io/myrhal-site/
+- Site : https://roxyfr.github.io/Myrhal/
 - Discord : https://discord.gg/7UWvUwyk9R
 
 > **Statut :** serveur en développement. L'adresse du serveur n'existe pas

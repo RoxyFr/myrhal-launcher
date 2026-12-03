@@ -1,4 +1,1 @@
-- Réglages en onglets : Compte, Minecraft, Mods, Java, Launcher.
-- Minecraft : résolution, plein écran, connexion automatique au serveur, jeu détaché du launcher.
-- Mods : mods optionnels (Simple Voice Chat) à activer ou désactiver, choix du shader, bouton « Vérifier / réparer ».
-- Java : RAM max et RAM min, mémoire totale et disponible affichées.
+- Nouvelle adresse du site officiel (roxyfr.github.io/Myrhal) : actualités et liens Site / Téléchargement réparés.
