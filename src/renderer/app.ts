@@ -260,6 +260,7 @@ async function main() {
   $('version-launcher').textContent = `v${init.version}`;
   $('version-reglages').textContent = init.version;
   setAccount(init.account);
+  if (init.notice) setStatus(init.notice, true);
 
   // Fenêtre
   $('fen-min').addEventListener('click', () => api.minimize());

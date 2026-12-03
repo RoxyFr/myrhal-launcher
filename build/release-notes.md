@@ -1,2 +1,1 @@
-- Version macOS : fichier .dmg universel (Mac Intel et Apple Silicon).
-- Sur Mac, quand une nouvelle version sort, le launcher propose de la télécharger (mise à jour manuelle).
+- Pendant la partie, la fenêtre du launcher se ferme pour laisser plus de mémoire au jeu ; elle revient quand on quitte Minecraft.

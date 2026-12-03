@@ -16,6 +16,10 @@ import { fetchSkin } from './skin';
 let win: BrowserWindow | null = null;
 let account: Account | null = null;
 let busy = false;
+/** Vrai tant que Minecraft tourne. */
+let inGame = false;
+/** Message à afficher quand la fenêtre est recréée après une partie. */
+let notice: string | null = null;
 
 /** Mode test local uniquement : MYRHAL_OFFLINE_TEST=Pseudo (aucun compte Microsoft). */
 const offlineTest = process.env.MYRHAL_OFFLINE_TEST;
@@ -119,12 +123,19 @@ async function play(): Promise<void> {
     proc.stderr?.pipe(log);
     send('game', 'started');
     status('En jeu');
-    win?.minimize();
+    // Pendant la partie, la fenêtre du launcher est fermée pour rendre au jeu
+    // la mémoire et le GPU qu'elle occupe (~600 Mo). Elle revient à la fin.
+    inGame = true;
+    win?.destroy();
     proc.on('exit', (code) => {
       busy = false;
-      send('game', 'stopped');
-      status(code === 0 || code === null ? 'Prêt' : `Le jeu s'est arrêté (code ${code}). Ouvre les logs dans les Réglages.`);
-      win?.restore();
+      inGame = false;
+      notice = code === 0 || code === null ? null : `Le jeu s'est arrêté (code ${code}). Ouvre les logs dans les Réglages.`;
+      if (win) {
+        send('game', 'stopped');
+        status(notice ?? 'Prêt');
+        notice = null;
+      } else createWindow();
     });
   } catch (e) {
     busy = false;
@@ -136,14 +147,17 @@ async function play(): Promise<void> {
 function registerIpc() {
   ipcMain.handle('init', async () => {
     account = offlineTest ? offlineAccount(offlineTest) : await restore();
-    return {
+    const result = {
       account: account && { name: account.name, uuid: account.uuid },
       settings: loadSettings(),
       memoryLimitMb: memoryLimitMb(),
       memorySafeMb: memorySafeMb(),
       version: app.getVersion(),
       links: CONFIG.links,
+      notice: notice ?? undefined,
     };
+    notice = null;
+    return result;
   });
   ipcMain.handle('pack-info', async () => {
     const m = await fetchManifest(CONFIG.manifestUrl).catch(() => null);
@@ -196,7 +210,8 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    if (win?.isMinimized()) win.restore();
+    if (!win) return createWindow();
+    if (win.isMinimized()) win.restore();
     win?.focus();
   });
   if (process.platform === 'win32') app.setAppUserModelId('fr.myrhal.launcher');
@@ -205,5 +220,8 @@ if (!app.requestSingleInstanceLock()) {
     createWindow();
     setupUpdater((s) => send('update', s));
   });
-  app.on('window-all-closed', () => app.quit());
+  // Ne pas quitter quand la fenêtre est fermée pour laisser la place au jeu.
+  app.on('window-all-closed', () => {
+    if (!inGame) app.quit();
+  });
 }
