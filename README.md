@@ -19,7 +19,7 @@
 <p align="center">
   <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.7.1/MYRHAL-Launcher-Setup-0.7.1.exe"><img src="https://img.shields.io/badge/Télécharger-Windows-3f6fb5?style=for-the-badge&logo=windows&logoColor=white" alt="Télécharger pour Windows"></a>
   <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.7.1/MYRHAL-Launcher-0.7.1.AppImage"><img src="https://img.shields.io/badge/Télécharger-Linux-c2386f?style=for-the-badge&logo=linux&logoColor=white" alt="Télécharger pour Linux"></a>
-  <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.7.1/MYRHAL-Launcher-0.7.1-mac.dmg"><img src="https://img.shields.io/badge/Télécharger-macOS-555555?style=for-the-badge&logo=apple&logoColor=white" alt="Télécharger pour macOS"></a>
+  <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.7.0/MYRHAL-Launcher-0.7.0-mac.dmg"><img src="https://img.shields.io/badge/Télécharger-macOS-555555?style=for-the-badge&logo=apple&logoColor=white" alt="Télécharger pour macOS"></a>
 </p>
 
 <p align="center">
@@ -99,7 +99,7 @@
     </td>
     <td>
       <ol>
-        <li>Télécharge <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.7.1/MYRHAL-Launcher-0.7.1-mac.dmg"><b>MYRHAL-Launcher-0.7.1-mac.dmg</b></a>.</li>
+        <li>Télécharge <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.7.0/MYRHAL-Launcher-0.7.0-mac.dmg"><b>MYRHAL-Launcher-0.7.0-mac.dmg</b></a>.</li>
         <li>Ouvre-le et glisse MYRHAL dans <b>Applications</b>.</li>
         <li>Au premier lancement : clic droit → <b>Ouvrir</b> (l'application n'est pas signée).</li>
       </ol>
