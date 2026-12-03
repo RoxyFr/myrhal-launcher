@@ -113,7 +113,7 @@ GitHub `MYRHAL_MOD_KEY`.
 GitHub Actions teste l'installation (Linux et Windows), compile l'AppImage
 et l'installateur `.exe`, puis les publie dans la même Release.
 
-3. **Toujours** mettre à jour le site : `~/Projets/myrhal-site/src/config/launcher.ts`
+3. **Toujours** mettre à jour le site : `~/Projets/Myrhal/src/config/launcher.ts`
    (`url`, `version`, `size` de chaque fichier + `version` et `releaseNotesUrl`),
    puis publier le site.
 
