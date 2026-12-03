@@ -6,6 +6,7 @@ const api = {
   logout: () => ipcRenderer.invoke('logout'),
   play: () => ipcRenderer.invoke('play'),
   repair: () => ipcRenderer.invoke('repair'),
+  protectedWarningRead: () => ipcRenderer.invoke('protected-warning-read'),
   memoryInfo: () => ipcRenderer.invoke('memory-info'),
   shaders: () => ipcRenderer.invoke('shaders'),
   addShader: () => ipcRenderer.invoke('add-shader'),
@@ -23,7 +24,7 @@ const api = {
   minimize: () => ipcRenderer.invoke('win-minimize'),
   maximize: () => ipcRenderer.invoke('win-maximize'),
   close: () => ipcRenderer.invoke('win-close'),
-  on: (channel: 'status' | 'game' | 'update', cb: (payload: any) => void) => {
+  on: (channel: 'status' | 'game' | 'update' | 'protected-removed', cb: (payload: any) => void) => {
     ipcRenderer.on(channel, (_e, p) => cb(p));
   },
 };

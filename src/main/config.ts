@@ -14,6 +14,7 @@ export const CONFIG = {
   links: {
     site: 'https://roxyfr.github.io/Myrhal/',
     download: 'https://roxyfr.github.io/Myrhal/telechargement/',
+    conditions: 'https://roxyfr.github.io/Myrhal/conditions/',
     discord: 'https://discord.gg/7UWvUwyk9R',
   },
   /**

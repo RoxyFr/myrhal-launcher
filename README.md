@@ -71,6 +71,7 @@
 | 🖥️ Réglages Minecraft | Résolution, plein écran, connexion automatique au serveur |
 | 🧩 Mods optionnels | Active ou désactive certains mods, choisis ton shader |
 | 🛠️ Vérifier / réparer | Retélécharge les fichiers abîmés ou manquants |
+| 🛡️ Mod protégé | Si mmorpg-core est supprimé, il est réinstallé et les conditions d'utilisation sont rappelées (pas lors d'une mise à jour du mod) |
 | ☕ Mémoire | Choisis la RAM minimale et maximale donnée au jeu |
 | 📰 Actualités | Les nouvelles de MYRHAL directement dans le launcher |
 

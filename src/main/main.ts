@@ -90,13 +90,24 @@ function offlineAccount(name: string): Account {
 }
 
 /** Installe ou vérifie Minecraft, Java et le modpack. */
+/** Avertit le joueur qu'un mod protégé a été supprimé, et attend qu'il ait lu le message. */
+let warningRead: (() => void) | null = null;
+function warnRemoved(mods: string[]): Promise<void> {
+  if (!mods.length || !win) return Promise.resolve();
+  return new Promise((resolve) => {
+    warningRead = resolve;
+    send('protected-removed', mods);
+  });
+}
+
 async function prepare(root: string): Promise<{ manifest: Manifest; javaPath: string; versionId: string }> {
   fs.mkdirSync(root, { recursive: true });
   status('Lecture du modpack…');
   const manifest = await fetchManifest(CONFIG.manifestUrl);
   const step: Step = (label) => (done, total) => status(`${label}…`, done, total);
   const game = await installGame(root, manifest.minecraft, manifest.fabricLoader, step);
-  await syncModpack(root, manifest, step('Mods et packs MYRHAL'), loadSettings().disabledMods);
+  const removed = await syncModpack(root, manifest, step('Mods et packs MYRHAL'), loadSettings().disabledMods);
+  await warnRemoved(removed);
   return { manifest, ...game };
 }
 
@@ -254,6 +265,10 @@ function registerIpc() {
   ipcMain.handle('open-game-dir', () => {
     fs.mkdirSync(gameDir(), { recursive: true });
     return shell.openPath(gameDir());
+  });
+  ipcMain.handle('protected-warning-read', () => {
+    warningRead?.();
+    warningRead = null;
   });
   ipcMain.handle('open-link', (_e, key: keyof typeof CONFIG.links) => shell.openExternal(CONFIG.links[key]));
   ipcMain.handle('open-news', (_e, url: string) => {

@@ -1,1 +1,1 @@
-- Nouvelle adresse du site officiel (roxyfr.github.io/Myrhal) : actualités et liens Site / Téléchargement réparés.
+- Si le mod mmorpg-core a été supprimé, le launcher le réinstalle et rappelle les conditions d'utilisation de MYRHAL (rien ne s'affiche lors d'une mise à jour du mod).

@@ -492,6 +492,18 @@ async function main() {
 
   // Mises à jour
   api.on('update', onUpdate);
+
+  // Mod protégé supprimé : le jeu ne se lance qu'une fois le message lu.
+  api.on('protected-removed', (mods: string[]) => {
+    $('protege-mods').textContent = mods.join(', ');
+    $('protege').hidden = false;
+    $('protege-ok').focus();
+  });
+  $('protege-ok').addEventListener('click', () => {
+    $('protege').hidden = true;
+    api.protectedWarningRead();
+  });
+  $('protege-conditions').addEventListener('click', () => api.openLink('conditions'));
   $('maj-faire').addEventListener('click', async () => {
     if (manualUpdate) {
       await api.downloadUpdate();

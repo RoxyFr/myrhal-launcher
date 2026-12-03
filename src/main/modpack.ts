@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { downloadAll, fetchJson, type FileTask, type Progress } from './download';
@@ -52,13 +53,33 @@ export function decrypt(data: Buffer): Buffer {
   return Buffer.concat([d.update(data.subarray(12, data.length - 16)), d.final()]);
 }
 
+/** Mods protégés (chiffrés) déjà installés par le launcher. */
+const installedFile = (root: string) => path.join(root, '.myrhal-installes.json');
+
+function readInstalled(root: string): string[] {
+  try {
+    const list = JSON.parse(fs.readFileSync(installedFile(root), 'utf8'));
+    return Array.isArray(list) ? list.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Installe le modpack. Les mods optionnels désactivés par le joueur ne sont
  * pas téléchargés et sont retirés du dossier mods.
+ *
+ * Renvoie le nom des mods protégés qui avaient été supprimés à la main. Une
+ * mise à jour du mod change le nom du fichier (version) : elle n'est pas
+ * comptée comme une suppression.
  */
-export async function syncModpack(root: string, m: Manifest, onProgress: Progress, disabled: string[] = []): Promise<void> {
+export async function syncModpack(root: string, m: Manifest, onProgress: Progress, disabled: string[] = []): Promise<string[]> {
   const off = new Set(disabled);
   const files = m.files.filter((f) => !(f.optional && off.has(f.path)));
+  const before = new Set(readInstalled(root));
+  const removed = files
+    .filter((f) => f.encrypted && before.has(f.path) && !fs.existsSync(path.resolve(root, f.path)))
+    .map((f) => path.basename(f.path).replace(/-\d[\w.+-]*\.jar$/, ''));
   const tasks: FileTask[] = files.map((f) => {
     const dest = path.resolve(root, f.path);
     if (!dest.startsWith(path.resolve(root) + path.sep)) throw new Error(`Chemin refusé : ${f.path}`);
@@ -76,6 +97,7 @@ export async function syncModpack(root: string, m: Manifest, onProgress: Progres
       if (e.isFile() && !wanted.has(p)) await fsp.rm(p, { force: true });
     }
   }
+  await fsp.writeFile(installedFile(root), JSON.stringify(files.filter((f) => f.encrypted).map((f) => f.path)));
 
   // Première installation : active les packs de ressources prévus.
   const options = path.join(root, 'options.txt');
@@ -85,6 +107,7 @@ export async function syncModpack(root: string, m: Manifest, onProgress: Progres
     const line = `resourcePacks:${JSON.stringify(m.defaultResourcePacks)}\n`;
     await fsp.writeFile(options, line);
   }
+  return removed;
 }
 
 /** Shaders présents dans le dossier shaderpacks (fichiers .zip et dossiers). */

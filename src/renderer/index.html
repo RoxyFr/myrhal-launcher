@@ -261,6 +261,32 @@
     </div>
   </div>
 
+  <!-- Avertissement : mod protégé supprimé puis réinstallé -->
+  <div class="voile" id="protege" hidden>
+    <div class="modale modale-alerte" role="alertdialog" aria-modal="true" aria-labelledby="protege-titre">
+      <div class="modale-icone">
+        <svg viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3zM12 10v5M12 18v.5" /></svg>
+      </div>
+      <h2 id="protege-titre">Attention</h2>
+      <p class="protege-intro">Nous avons détecté que <strong id="protege-mods"></strong> a été supprimé. Le launcher l'a réinstallé.</p>
+      <div class="protege-texte">
+        <p>Si vous le modifiez et le republiez quelque part, vous enfreignez les conditions d'utilisation de MYRHAL.</p>
+        <p><b>Tous droits réservés.</b> Le launcher, le mod MYRHAL, leurs ressources, le logo et le nom MYRHAL appartiennent à l'équipe MYRHAL.</p>
+        <p>Toute reproduction, diffusion ou utilisation des contenus de MYRHAL sans autorisation constitue une contrefaçon (articles L335-2 et L335-3 du Code de la propriété intellectuelle). La loi prévoit des peines pouvant aller jusqu'à <b>3 ans d'emprisonnement et 300 000 € d'amende</b>, sans compter les dommages et intérêts.</p>
+        <p>En cas d'utilisation non autorisée, l'équipe MYRHAL se réserve le droit de :</p>
+        <ul>
+          <li>demander le retrait immédiat des contenus copiés auprès des plateformes concernées ;</li>
+          <li>bannir définitivement les comptes impliqués du serveur et du Discord ;</li>
+          <li>porter plainte et engager toute action en justice pour obtenir réparation.</li>
+        </ul>
+      </div>
+      <div class="modale-actions">
+        <button class="btn btn-secondaire" id="protege-conditions">Lire les conditions</button>
+        <button class="btn btn-or" id="protege-ok">J'ai compris</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="alert" hidden></div>
 
   <script src="app.js"></script>
