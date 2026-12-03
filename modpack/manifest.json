@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "modpackVersion": "0.3.1",
+  "modpackVersion": "0.3.2",
   "minecraft": "26.3",
   "fabricLoader": "0.20.1",
   "server": {
@@ -168,7 +168,8 @@
       "path": "mods/voicechat-fabric-2.6.27+26.3.jar",
       "sha1": "23442735927fe3839650196c0656eb82b0322d87",
       "size": 5611159,
-      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/x9jLR94Q/voicechat-fabric-2.6.27%2B26.3.jar"
+      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/x9jLR94Q/voicechat-fabric-2.6.27%2B26.3.jar",
+      "optional": "Simple Voice Chat"
     },
     {
       "path": "mods/yet_another_config_lib_v3-3.9.7+26.3-fabric.jar",

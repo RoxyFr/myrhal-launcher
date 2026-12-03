@@ -53,6 +53,13 @@ Minecraft, `jeu-launcher.txt`, `launcher.txt`).
 ⚠ Le dossier `mods` est géré par le launcher : un mod ajouté à la main y est
 supprimé au lancement suivant.
 
+## Réglages du launcher
+
+- **Minecraft** : résolution de la fenêtre, plein écran, connexion automatique au serveur, jeu détaché (le launcher se ferme au lancement ; sinon il revient à la fin de la partie et fermer le launcher ferme le jeu).
+- **Mods** : mods optionnels à activer/désactiver (liste « optionalMods » de `modpack/source.json`, aujourd'hui Simple Voice Chat), shader actif (bouton + pour ajouter un .zip), « Vérifier / réparer » les fichiers.
+- **Java** : RAM max et RAM min, avec la mémoire totale et disponible de l'ordinateur.
+- La connexion automatique utilise `server.address` du manifeste, sinon `serverAddress` de `src/main/config.ts` (PROVISOIRE : hypixel.net).
+
 ## Contenu du modpack
 
 - **Mods** : MMORPG Core (mod du serveur) + 28 mods publics (Fabric API, Sodium,

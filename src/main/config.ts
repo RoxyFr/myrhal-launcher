@@ -22,6 +22,11 @@ export const CONFIG = {
    * de l'application Azure MYRHAL une fois validée par Mojang.
    */
   microsoftClientId: '00000000402b5328',
+  /**
+   * Serveur rejoint par « Connexion automatique » (Réglages › Minecraft)
+   * quand le manifeste n'en donne pas. PROVISOIRE : adresse de test.
+   */
+  serverAddress: 'hypixel.net',
   /** Mémoire par défaut donnée au jeu (Mo). */
   defaultMaxMemoryMb: 4096,
 } as const;

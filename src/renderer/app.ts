@@ -275,28 +275,171 @@ async function main() {
     b.addEventListener('click', () => api.openLink(b.dataset.link!)),
   );
 
-  // Mémoire
+  // Réglages : onglets
+  document.querySelectorAll<HTMLButtonElement>('.onglet').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll<HTMLButtonElement>('.onglet').forEach((o) => o.classList.toggle('actif', o === b));
+      document
+        .querySelectorAll<HTMLElement>('.panneau')
+        .forEach((p) => (p.hidden = p.dataset.panneau !== b.dataset.onglet));
+      if (b.dataset.onglet === 'java') showMemoryInfo();
+      if (b.dataset.onglet === 'mods') loadModsTab();
+    }),
+  );
+  let settings = init.settings;
+  const save = async (patch: Record<string, unknown>) => {
+    settings = await api.saveSettings(patch);
+    return settings;
+  };
+
+  // Minecraft
+  const resL = $<HTMLInputElement>('res-l');
+  const resH = $<HTMLInputElement>('res-h');
+  resL.value = String(settings.width);
+  resH.value = String(settings.height);
+  const saveRes = async () => {
+    const s = await save({ width: +resL.value, height: +resH.value });
+    resL.value = String(s.width);
+    resH.value = String(s.height);
+  };
+  resL.addEventListener('change', saveRes);
+  resH.addEventListener('change', saveRes);
+  const toggles: [string, string][] = [
+    ['opt-plein-ecran', 'fullscreen'],
+    ['opt-connexion', 'autoConnect'],
+    ['opt-detacher', 'detach'],
+  ];
+  for (const [id, key] of toggles) {
+    const box = $<HTMLInputElement>(id);
+    box.checked = settings[key];
+    box.addEventListener('change', () => save({ [key]: box.checked }));
+  }
+
+  // Java : mémoire
   const ram = $<HTMLInputElement>('ram');
-  ram.max = String(init.memoryLimitMb);
-  ram.value = String(init.settings.maxMemoryMb);
-  $('ram-val').textContent = formatRam(init.settings.maxMemoryMb);
-  paintRange(ram);
-  const ramWarning = () => {
+  const ramMin = $<HTMLInputElement>('ram-min');
+  ram.max = ramMin.max = String(init.memoryLimitMb);
+  const toGo = (mb: number) => String(Math.round((mb / 1024) * 10) / 10);
+  const paintRam = () => {
+    $<HTMLInputElement>('ram-val').value = toGo(+ram.value);
+    $<HTMLInputElement>('ram-min-val').value = toGo(+ramMin.value);
+    paintRange(ram);
+    paintRange(ramMin);
     const al = $('ram-alerte');
     al.hidden = +ram.value <= init.memorySafeMb;
     al.textContent = `Au-delà de ${formatRam(init.memorySafeMb)}, ton ordinateur risque de manquer de mémoire et de ralentir.`;
   };
-  ramWarning();
-  ram.addEventListener('input', () => {
-    $('ram-val').textContent = formatRam(+ram.value);
-    paintRange(ram);
-    ramWarning();
-  });
-  ram.addEventListener('change', async () => {
-    const s = await api.saveSettings({ maxMemoryMb: +ram.value });
+  const showRam = (s: { maxMemoryMb: number; minMemoryMb: number }) => {
     ram.value = String(s.maxMemoryMb);
-    $('ram-val').textContent = formatRam(s.maxMemoryMb);
-    paintRange(ram);
+    ramMin.value = String(s.minMemoryMb);
+    paintRam();
+  };
+  const saveRam = async () => showRam(await save({ maxMemoryMb: +ram.value, minMemoryMb: +ramMin.value }));
+  showRam(settings);
+  ram.addEventListener('input', () => {
+    if (+ramMin.value > +ram.value) ramMin.value = ram.value;
+    paintRam();
+  });
+  ramMin.addEventListener('input', () => {
+    if (+ramMin.value > +ram.value) ram.value = ramMin.value;
+    paintRam();
+  });
+  ram.addEventListener('change', saveRam);
+  ramMin.addEventListener('change', saveRam);
+  for (const [field, range] of [
+    ['ram-val', ram],
+    ['ram-min-val', ramMin],
+  ] as const) {
+    $<HTMLInputElement>(field).addEventListener('change', (e) => {
+      const go = parseFloat((e.target as HTMLInputElement).value.replace(',', '.'));
+      if (Number.isFinite(go)) range.value = String(Math.round((go * 1024) / 512) * 512);
+      range.dispatchEvent(new Event('input'));
+      saveRam();
+    });
+  }
+  document.querySelectorAll<HTMLButtonElement>('.btn-pas').forEach((b) =>
+    b.addEventListener('click', () => {
+      const range = $<HTMLInputElement>(b.dataset.ram!);
+      range.value = String(+range.value + +b.dataset.delta!);
+      range.dispatchEvent(new Event('input'));
+      saveRam();
+    }),
+  );
+  async function showMemoryInfo() {
+    const m: { totalMb: number; availableMb: number } = await api.memoryInfo();
+    $('ram-total').textContent = formatRam(m.totalMb);
+    $('ram-dispo').textContent = formatRam(m.availableMb);
+  }
+
+  // Mods optionnels et shader
+  async function loadModsTab() {
+    const list = $('mods-optionnels');
+    const info = await api.packInfo().catch(() => null);
+    const mods: { path: string; name: string; version: string }[] = info?.optionalMods ?? [];
+    list.replaceChildren();
+    if (!info) {
+      list.innerHTML = '<p class="discret mod">Liste indisponible : vérifie ta connexion.</p>';
+    } else if (!mods.length) {
+      list.innerHTML = '<p class="discret mod">Aucun mod optionnel pour le moment.</p>';
+    }
+    for (const m of mods) {
+      const row = document.createElement('label');
+      row.className = 'mod';
+      row.innerHTML =
+        '<span class="mod-point" aria-hidden="true"></span><span class="mod-nom"><span class="libelle"></span><span class="mod-version"></span></span><input type="checkbox" class="interrupteur" />';
+      row.querySelector('.libelle')!.textContent = m.name;
+      row.querySelector('.mod-version')!.textContent = m.version ? `v${m.version}` : '';
+      const box = row.querySelector('input')!;
+      box.checked = !settings.disabledMods.includes(m.path);
+      box.setAttribute('aria-label', m.name);
+      row.classList.toggle('actif', box.checked);
+      box.addEventListener('change', async () => {
+        row.classList.toggle('actif', box.checked);
+        const off = new Set<string>(settings.disabledMods);
+        if (box.checked) off.delete(m.path);
+        else off.add(m.path);
+        await save({ disabledMods: [...off] });
+        toast(`${m.name} sera ${box.checked ? 'activé' : 'désactivé'} au prochain lancement.`);
+      });
+      list.append(row);
+    }
+    await fillShaders();
+  }
+  const shaderSelect = $<HTMLSelectElement>('shader');
+  async function fillShaders(select?: string) {
+    const names: string[] = await api.shaders();
+    const current = select ?? settings.shader;
+    shaderSelect.replaceChildren(new Option('Aucun (désactivé)', ''), ...names.map((n) => new Option(n.replace(/\.zip$/i, ''), n)));
+    shaderSelect.value = names.includes(current) ? current : '';
+  }
+  shaderSelect.addEventListener('change', () => save({ shader: shaderSelect.value }));
+  $('btn-shader-ajout').addEventListener('click', async () => {
+    try {
+      const name: string | null = await api.addShader();
+      if (!name) return;
+      await save({ shader: name });
+      await fillShaders(name);
+      toast(`Shader ajouté : ${name}`);
+    } catch (e) {
+      toast(message(e));
+    }
+  });
+  $('btn-reparer').addEventListener('click', async () => {
+    const b = $<HTMLButtonElement>('btn-reparer');
+    b.disabled = true;
+    running = true;
+    refresh();
+    try {
+      await api.repair();
+      toast('Fichiers vérifiés : tout est en ordre.');
+    } catch (e) {
+      setStatus(message(e), true);
+    } finally {
+      running = false;
+      b.disabled = false;
+      setProgress();
+      refresh();
+    }
   });
 
   // Compte

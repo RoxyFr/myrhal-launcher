@@ -1,4 +1,5 @@
-import { app, BrowserWindow, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
+import type { ChildProcess as Proc } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,11 +7,11 @@ import { login, logout, restore, type Account } from './auth';
 import { CONFIG } from './config';
 import { launchGame } from './launch';
 import { installGame, type Step } from './minecraft';
-import { fetchManifest, syncModpack } from './modpack';
+import { applyGameOptions, fetchManifest, listShaders, syncModpack, type Manifest } from './modpack';
 import { fetchNews } from './news';
 import { checkForUpdate, downloadUpdate, setupUpdater, updatesSupported } from './updater';
 import { gameDir } from './paths';
-import { loadSettings, memoryLimitMb, memorySafeMb, saveSettings, type Settings } from './settings';
+import { loadSettings, memoryInfo, memoryLimitMb, memorySafeMb, saveSettings, type Settings } from './settings';
 import { fetchSkin } from './skin';
 
 let win: BrowserWindow | null = null;
@@ -77,10 +78,30 @@ function logError(e: unknown) {
   }
 }
 
+/** Version lisible tirée du nom du fichier, ex. « 2.6.27+26.3 ». */
+function modVersion(p: string): string {
+  const m = /[-_]v?(\d+(?:\.\d+)+[^/]*?)\.jar$/.exec(path.basename(p));
+  return m ? m[1] : '';
+}
+
 function offlineAccount(name: string): Account {
   const uuid = crypto.createHash('md5').update(`OfflinePlayer:${name}`).digest('hex');
   return { name, uuid, accessToken: '0' };
 }
+
+/** Installe ou vérifie Minecraft, Java et le modpack. */
+async function prepare(root: string): Promise<{ manifest: Manifest; javaPath: string; versionId: string }> {
+  fs.mkdirSync(root, { recursive: true });
+  status('Lecture du modpack…');
+  const manifest = await fetchManifest(CONFIG.manifestUrl);
+  const step: Step = (label) => (done, total) => status(`${label}…`, done, total);
+  const game = await installGame(root, manifest.minecraft, manifest.fabricLoader, step);
+  await syncModpack(root, manifest, step('Mods et packs MYRHAL'), loadSettings().disabledMods);
+  return { manifest, ...game };
+}
+
+/** Jeu lancé par le launcher et non détaché : arrêté si le launcher quitte. */
+let attached: Proc | null = null;
 
 async function play(): Promise<void> {
   if (busy) return;
@@ -88,46 +109,58 @@ async function play(): Promise<void> {
   busy = true;
   try {
     const root = gameDir();
-    fs.mkdirSync(root, { recursive: true });
-
-    status('Lecture du modpack…');
-    const manifest = await fetchManifest(CONFIG.manifestUrl);
-
-    const step: Step = (label) => (done, total) => status(`${label}…`, done, total);
-    const game = await installGame(root, manifest.minecraft, manifest.fabricLoader, step);
-    await syncModpack(root, manifest, step('Mods et packs MYRHAL'));
+    const { manifest, javaPath, versionId } = await prepare(root);
 
     // Le jeu peut avoir été rafraîchi entre-temps (jeton valable 24 h).
     if (!offlineTest) account = (await restore()) ?? account;
 
     status('Lancement de Minecraft…');
     const settings = loadSettings();
-    const server = manifest.server.address
-      ? `${manifest.server.address}${manifest.server.port ? `:${manifest.server.port}` : ''}`
-      : undefined;
-    const proc = launchGame({
-      root,
-      javaPath: game.javaPath,
-      versionId: game.versionId,
-      name: account.name,
-      uuid: account.uuid,
-      accessToken: account.accessToken,
-      userType: offlineTest ? 'legacy' : 'msa',
-      maxMemoryMb: settings.maxMemoryMb,
-      server,
-    });
-
+    await applyGameOptions(root, settings);
+    const address = manifest.server.address ?? CONFIG.serverAddress;
+    const server =
+      settings.autoConnect && address ? `${address}${manifest.server.port ? `:${manifest.server.port}` : ''}` : undefined;
     fs.mkdirSync(logsDir(), { recursive: true });
-    const log = fs.createWriteStream(path.join(logsDir(), 'jeu-launcher.txt'));
-    proc.stdout?.pipe(log);
-    proc.stderr?.pipe(log);
+    const proc = launchGame(
+      {
+        root,
+        javaPath,
+        versionId,
+        name: account.name,
+        uuid: account.uuid,
+        accessToken: account.accessToken,
+        userType: offlineTest ? 'legacy' : 'msa',
+        maxMemoryMb: settings.maxMemoryMb,
+        minMemoryMb: settings.minMemoryMb,
+        width: settings.width,
+        height: settings.height,
+        server,
+      },
+      path.join(logsDir(), 'jeu-launcher.txt'),
+      settings.detach,
+    );
     send('game', 'started');
     status('En jeu');
+
+    if (settings.detach) {
+      // Jeu détaché : le launcher se ferme et rend toute sa mémoire au jeu.
+      proc.once('spawn', () => setTimeout(() => app.quit(), 1500));
+      proc.once('error', (e) => {
+        busy = false;
+        logError(e);
+        send('game', 'stopped');
+        status(`Impossible de lancer le jeu : ${e.message}`);
+      });
+      return;
+    }
+
     // Pendant la partie, la fenêtre du launcher est fermée pour rendre au jeu
     // la mémoire et le GPU qu'elle occupe (~600 Mo). Elle revient à la fin.
+    attached = proc;
     inGame = true;
     win?.destroy();
     proc.on('exit', (code) => {
+      attached = null;
       busy = false;
       inGame = false;
       notice = code === 0 || code === null ? null : `Le jeu s'est arrêté (code ${code}). Ouvre les logs dans les Réglages.`;
@@ -141,6 +174,21 @@ async function play(): Promise<void> {
     busy = false;
     logError(e);
     throw e;
+  }
+}
+
+/** Réglages › Mods : vérifie les fichiers et retélécharge ceux qui manquent ou sont abîmés. */
+async function repair(): Promise<void> {
+  if (busy) return;
+  busy = true;
+  try {
+    await prepare(gameDir());
+    status('Fichiers vérifiés : tout est en ordre.');
+  } catch (e) {
+    logError(e);
+    throw e;
+  } finally {
+    busy = false;
   }
 }
 
@@ -168,6 +216,9 @@ function registerIpc() {
       modpack: m.modpackVersion,
       mods: m.files.filter((f) => f.path.startsWith('mods/')).length,
       server: m.server.address,
+      optionalMods: m.files
+        .filter((f) => f.optional)
+        .map((f) => ({ path: f.path, name: f.optional, version: modVersion(f.path) })),
     };
   });
   ipcMain.handle('login', async () => {
@@ -179,7 +230,23 @@ function registerIpc() {
     account = null;
   });
   ipcMain.handle('play', () => play());
-  ipcMain.handle('settings', (_e, s: Settings) => saveSettings(s));
+  ipcMain.handle('repair', () => repair());
+  ipcMain.handle('memory-info', () => memoryInfo());
+  ipcMain.handle('shaders', () => listShaders(gameDir()));
+  ipcMain.handle('add-shader', async () => {
+    const r = await dialog.showOpenDialog(win!, {
+      title: 'Ajouter un shader',
+      filters: [{ name: 'Shader (.zip)', extensions: ['zip'] }],
+      properties: ['openFile'],
+    });
+    if (r.canceled || !r.filePaths[0]) return null;
+    const dir = path.join(gameDir(), 'shaderpacks');
+    fs.mkdirSync(dir, { recursive: true });
+    const name = path.basename(r.filePaths[0]);
+    fs.copyFileSync(r.filePaths[0], path.join(dir, name));
+    return name;
+  });
+  ipcMain.handle('settings', (_e, s: Partial<Settings>) => saveSettings(s));
   ipcMain.handle('open-logs', () => {
     fs.mkdirSync(logsDir(), { recursive: true });
     return shell.openPath(logsDir());
@@ -221,6 +288,8 @@ if (!app.requestSingleInstanceLock()) {
     setupUpdater((s) => send('update', s));
   });
   // Ne pas quitter quand la fenêtre est fermée pour laisser la place au jeu.
+  // Jeu non détaché : il s'arrête avec le launcher.
+  app.on('before-quit', () => attached?.kill());
   app.on('window-all-closed', () => {
     if (!inGame) app.quit();
   });

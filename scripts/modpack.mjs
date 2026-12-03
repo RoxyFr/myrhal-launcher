@@ -121,6 +121,9 @@ for (const [rel, buf] of data) {
     if (enc) entry.encrypted = true;
     console.log(`→ à envoyer : ${asset}${enc ? ' (chiffré)' : ''}`);
   }
+  // Mods que le joueur peut désactiver (Réglages › Mods) : « optionalMods » { motif: nom }.
+  const opt = Object.entries(src.optionalMods ?? {}).find(([pat]) => rel.startsWith('mods/') && matches(base, [pat]));
+  if (opt) entry.optional = opt[1];
   files.push(entry);
 }
 

@@ -22,6 +22,10 @@ export interface LaunchOptions {
   accessToken: string;
   userType: 'msa' | 'legacy';
   maxMemoryMb: number;
+  minMemoryMb?: number;
+  /** Taille de la fenêtre du jeu. */
+  width?: number;
+  height?: number;
   /** « hôte:port » pour rejoindre directement un serveur. */
   server?: string;
 }
@@ -92,6 +96,7 @@ export function buildCommand(o: LaunchOptions): string[] {
   const features: Record<string, boolean> = {
     has_quick_plays_support: !!o.server,
     is_quick_play_multiplayer: !!o.server,
+    has_custom_resolution: !!(o.width && o.height),
   };
   const vars: Record<string, string> = {
     auth_player_name: o.name,
@@ -114,6 +119,8 @@ export function buildCommand(o: LaunchOptions): string[] {
     classpath_separator: path.delimiter,
     library_directory: libDir,
     quickPlayMultiplayer: o.server ?? '',
+    resolution_width: String(o.width ?? ''),
+    resolution_height: String(o.height ?? ''),
     quickPlayPath: path.join(o.root, 'quickPlay', 'log.json'),
   };
   const fill = (s: string) => s.replace(/\$\{(\w+)\}/g, (m, k) => vars[k] ?? m);
@@ -124,7 +131,7 @@ export function buildCommand(o: LaunchOptions): string[] {
       return (Array.isArray(a.value) ? a.value : [a.value]).map(fill);
     });
 
-  const jvm = [`-Xms1024M`, `-Xmx${o.maxMemoryMb}M`, ...expand(v.arguments?.jvm)];
+  const jvm = [`-Xms${Math.min(o.minMemoryMb ?? 1024, o.maxMemoryMb)}M`, `-Xmx${o.maxMemoryMb}M`, ...expand(v.arguments?.jvm)];
   const log = v.logging?.client;
   if (log?.argument && log.file?.id) {
     jvm.push(log.argument.replace('${path}', path.join(o.root, 'assets', 'log_configs', log.file.id)));
@@ -139,7 +146,15 @@ export function buildCommand(o: LaunchOptions): string[] {
   return [...jvm, v.mainClass, ...cleaned];
 }
 
-export function launchGame(o: LaunchOptions): ChildProcess {
+/**
+ * Lance Minecraft. Sortie du jeu écrite dans `logFile`.
+ * Détaché : le jeu continue même si le launcher est fermé.
+ */
+export function launchGame(o: LaunchOptions, logFile: string, detached: boolean): ChildProcess {
   const args = buildCommand(o);
-  return spawn(o.javaPath, args, { cwd: o.root, stdio: ['ignore', 'pipe', 'pipe'] });
+  const out = fs.openSync(logFile, 'w');
+  const p = spawn(o.javaPath, args, { cwd: o.root, stdio: ['ignore', out, out], detached, windowsHide: true });
+  fs.closeSync(out);
+  if (detached) p.unref();
+  return p;
 }

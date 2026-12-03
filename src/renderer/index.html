@@ -85,39 +85,120 @@
       <!-- Vue Réglages -->
       <section class="vue" id="vue-reglages" hidden>
         <h1 class="titre-vue">Réglages</h1>
-        <div class="grille-reglages">
-          <div class="carte">
-            <h2>Mémoire du jeu</h2>
-            <p class="discret">Mémoire maximale donnée à Minecraft, de 2 à 8 Go. 4 Go suffisent en général ; laisse de la marge à ton système.</p>
-            <div class="ram">
-              <input id="ram" type="range" min="2048" step="512" aria-label="Mémoire du jeu" />
-              <strong id="ram-val"></strong>
+        <div class="reglages">
+          <nav class="onglets" aria-label="Rubriques des réglages">
+            <button class="onglet actif" data-onglet="compte">Compte</button>
+            <button class="onglet" data-onglet="minecraft">Minecraft</button>
+            <button class="onglet" data-onglet="mods">Mods</button>
+            <button class="onglet" data-onglet="java">Java</button>
+            <button class="onglet" data-onglet="launcher">Launcher</button>
+          </nav>
+
+          <div class="panneaux">
+            <!-- Compte -->
+            <div class="panneau" data-panneau="compte">
+              <h2 class="panneau-titre">Compte</h2>
+              <p class="discret" id="compte-detail">Aucun compte connecté.</p>
+              <button class="btn btn-secondaire" id="btn-logout" hidden>Se déconnecter</button>
             </div>
-            <p class="alerte" id="ram-alerte" hidden></p>
-          </div>
 
-          <div class="carte">
-            <h2>Compte</h2>
-            <p class="discret" id="compte-detail">Aucun compte connecté.</p>
-            <button class="btn btn-secondaire" id="btn-logout" hidden>Se déconnecter</button>
-          </div>
+            <!-- Minecraft -->
+            <div class="panneau" data-panneau="minecraft" hidden>
+              <h2 class="panneau-titre">Paramètres Minecraft</h2>
+              <p class="discret">Options de lancement du jeu.</p>
+              <div class="ligne-bloc">
+                <span class="libelle">Résolution du jeu</span>
+                <div class="resolution">
+                  <input id="res-l" type="number" min="640" max="7680" aria-label="Largeur" />
+                  <span aria-hidden="true">×</span>
+                  <input id="res-h" type="number" min="480" max="4320" aria-label="Hauteur" />
+                </div>
+              </div>
+              <label class="ligne">
+                <span class="libelle">Lancer en plein écran.</span>
+                <input type="checkbox" class="interrupteur" id="opt-plein-ecran" />
+              </label>
+              <label class="ligne">
+                <span class="libelle">Connexion automatique au serveur après lancement du jeu.</span>
+                <input type="checkbox" class="interrupteur" id="opt-connexion" />
+              </label>
+              <label class="ligne">
+                <span>
+                  <span class="libelle">Détacher le jeu du launcher.</span>
+                  <span class="discret petit">Si le jeu n'est pas détaché, fermer le launcher fermera le jeu.</span>
+                </span>
+                <input type="checkbox" class="interrupteur" id="opt-detacher" />
+              </label>
+            </div>
 
-          <div class="carte">
-            <h2>Fichiers du jeu</h2>
-            <p class="discret">Minecraft, Java et les mods MYRHAL sont installés dans un dossier séparé de ton .minecraft.</p>
-            <button class="btn btn-secondaire" id="btn-dossier">Ouvrir le dossier du jeu</button>
-          </div>
+            <!-- Mods -->
+            <div class="panneau" data-panneau="mods" hidden>
+              <h2 class="panneau-titre">Paramètres Mod</h2>
+              <p class="discret">Activer ou désactiver les mods.</p>
+              <h3 class="sous-titre">Mods optionnels</h3>
+              <div class="liste-mods" id="mods-optionnels">
+                <p class="discret">Chargement…</p>
+              </div>
+              <h3 class="sous-titre">Shader</h3>
+              <p class="discret petit">Activer ou désactiver les shaders.</p>
+              <div class="shader">
+                <button class="btn btn-secondaire btn-carre" id="btn-shader-ajout" title="Ajouter un shader (.zip)" aria-label="Ajouter un shader">+</button>
+                <select id="shader" aria-label="Shader"></select>
+              </div>
+              <h3 class="sous-titre">Fichiers du jeu</h3>
+              <p class="discret petit">Vérifie les fichiers du jeu et répare ceux qui manquent ou sont altérés. Tes réglages sont conservés.</p>
+              <div class="boutons">
+                <button class="btn btn-secondaire" id="btn-reparer">Vérifier / réparer</button>
+                <button class="btn btn-secondaire" id="btn-dossier">Ouvrir le dossier du jeu</button>
+              </div>
+            </div>
 
-          <div class="carte">
-            <h2>Un problème ?</h2>
-            <p class="discret">Les logs contiennent les messages du jeu et du launcher. Envoie-les sur le Discord pour obtenir de l'aide.</p>
-            <button class="btn btn-secondaire" id="btn-logs">Ouvrir les logs</button>
-          </div>
+            <!-- Java -->
+            <div class="panneau" data-panneau="java" hidden>
+              <h2 class="panneau-titre">Paramètres Java</h2>
+              <p class="discret">Mémoire donnée à Minecraft.</p>
+              <h3 class="sous-titre">Mémoire</h3>
+              <div class="memoire">
+                <div class="memoire-reglages">
+                  <span class="libelle">RAM max</span>
+                  <div class="ram">
+                    <input id="ram" type="range" min="2048" step="512" aria-label="RAM max" />
+                    <div class="pas">
+                      <button class="btn-pas" data-ram="ram" data-delta="-512" aria-label="Moins">−</button>
+                      <input class="ram-saisie" id="ram-val" type="number" step="0.5" aria-label="RAM max en Go" />
+                      <span class="unite">Go</span>
+                      <button class="btn-pas" data-ram="ram" data-delta="512" aria-label="Plus">+</button>
+                    </div>
+                  </div>
+                  <span class="libelle">RAM min</span>
+                  <div class="ram">
+                    <input id="ram-min" type="range" min="512" step="512" aria-label="RAM min" />
+                    <div class="pas">
+                      <button class="btn-pas" data-ram="ram-min" data-delta="-512" aria-label="Moins">−</button>
+                      <input class="ram-saisie" id="ram-min-val" type="number" step="0.5" aria-label="RAM min en Go" />
+                      <span class="unite">Go</span>
+                      <button class="btn-pas" data-ram="ram-min" data-delta="512" aria-label="Plus">+</button>
+                    </div>
+                  </div>
+                </div>
+                <dl class="memoire-pc">
+                  <dt>Total</dt><dd id="ram-total">—</dd>
+                  <dt>Disponible</dt><dd id="ram-dispo">—</dd>
+                </dl>
+              </div>
+              <p class="discret petit">Fais glisser, utilise les boutons ou saisis une valeur en Go. Garde de la mémoire pour le système.</p>
+              <p class="alerte" id="ram-alerte" hidden></p>
+            </div>
 
-          <div class="carte">
-            <h2>Launcher</h2>
-            <p class="discret">Version <strong id="version-reglages"></strong>. <span id="maj-etat-texte">Le launcher vérifie les mises à jour à chaque démarrage.</span></p>
-            <button class="btn btn-secondaire" id="btn-verifier">Rechercher une mise à jour</button>
+            <!-- Launcher -->
+            <div class="panneau" data-panneau="launcher" hidden>
+              <h2 class="panneau-titre">Launcher</h2>
+              <p class="discret">Version <strong id="version-reglages"></strong>. <span id="maj-etat-texte">Le launcher vérifie les mises à jour à chaque démarrage.</span></p>
+              <button class="btn btn-secondaire" id="btn-verifier">Rechercher une mise à jour</button>
+              <h3 class="sous-titre">Un problème ?</h3>
+              <p class="discret">Les logs contiennent les messages du jeu et du launcher. Envoie-les sur le Discord pour obtenir de l'aide.</p>
+              <button class="btn btn-secondaire" id="btn-logs">Ouvrir les logs</button>
+            </div>
           </div>
         </div>
       </section>

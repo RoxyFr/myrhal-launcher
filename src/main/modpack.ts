@@ -13,6 +13,8 @@ export interface ModpackFile {
   sha1: string;
   size: number;
   encrypted?: boolean;
+  /** Mod optionnel : nom affiché dans Réglages › Mods (le joueur peut le désactiver). */
+  optional?: string;
 }
 
 export interface Manifest {
@@ -50,8 +52,14 @@ export function decrypt(data: Buffer): Buffer {
   return Buffer.concat([d.update(data.subarray(12, data.length - 16)), d.final()]);
 }
 
-export async function syncModpack(root: string, m: Manifest, onProgress: Progress): Promise<void> {
-  const tasks: FileTask[] = m.files.map((f) => {
+/**
+ * Installe le modpack. Les mods optionnels désactivés par le joueur ne sont
+ * pas téléchargés et sont retirés du dossier mods.
+ */
+export async function syncModpack(root: string, m: Manifest, onProgress: Progress, disabled: string[] = []): Promise<void> {
+  const off = new Set(disabled);
+  const files = m.files.filter((f) => !(f.optional && off.has(f.path)));
+  const tasks: FileTask[] = files.map((f) => {
     const dest = path.resolve(root, f.path);
     if (!dest.startsWith(path.resolve(root) + path.sep)) throw new Error(`Chemin refusé : ${f.path}`);
     return { url: f.url, dest, sha1: f.sha1, size: f.size, transform: f.encrypted ? decrypt : undefined };
@@ -59,7 +67,7 @@ export async function syncModpack(root: string, m: Manifest, onProgress: Progres
   await downloadAll(tasks, onProgress, 8);
 
   // Retire les fichiers qui ne font plus partie du modpack.
-  const wanted = new Set(m.files.map((f) => path.resolve(root, f.path)));
+  const wanted = new Set(files.map((f) => path.resolve(root, f.path)));
   for (const dir of m.managedDirs) {
     const abs = path.resolve(root, dir);
     const entries = await fsp.readdir(abs, { withFileTypes: true }).catch(() => []);
@@ -77,4 +85,37 @@ export async function syncModpack(root: string, m: Manifest, onProgress: Progres
     const line = `resourcePacks:${JSON.stringify(m.defaultResourcePacks)}\n`;
     await fsp.writeFile(options, line);
   }
+}
+
+/** Shaders présents dans le dossier shaderpacks (fichiers .zip et dossiers). */
+export async function listShaders(root: string): Promise<string[]> {
+  const entries = await fsp.readdir(path.join(root, 'shaderpacks'), { withFileTypes: true }).catch(() => []);
+  return entries
+    .filter((e) => e.isDirectory() || e.name.toLowerCase().endsWith('.zip'))
+    .map((e) => e.name)
+    .sort((a, b) => a.localeCompare(b));
+}
+
+/** Remplace (ou ajoute) les clés données dans un fichier « clé<sep>valeur ». */
+async function setKeys(file: string, sep: string, values: Record<string, string>): Promise<void> {
+  const text = await fsp.readFile(file, 'utf8').catch(() => '');
+  const lines = text.split(/\r?\n/).filter((l, i, a) => l !== '' || i < a.length - 1);
+  for (const [k, v] of Object.entries(values)) {
+    const i = lines.findIndex((l) => l.startsWith(k + sep));
+    if (i >= 0) lines[i] = `${k}${sep}${v}`;
+    else lines.push(`${k}${sep}${v}`);
+  }
+  await fsp.mkdir(path.dirname(file), { recursive: true });
+  await fsp.writeFile(file, lines.join('\n') + '\n');
+}
+
+/** Applique les réglages du launcher au jeu : plein écran et shader (Iris). */
+export async function applyGameOptions(root: string, o: { fullscreen: boolean; shader: string }): Promise<void> {
+  await setKeys(path.join(root, 'options.txt'), ':', { fullscreen: String(o.fullscreen) });
+  const shaders = await listShaders(root);
+  const on = !!o.shader && shaders.includes(o.shader);
+  await setKeys(path.join(root, 'config', 'iris.properties'), '=', {
+    enableShaders: String(on),
+    ...(on ? { shaderPack: o.shader } : {}),
+  });
 }
