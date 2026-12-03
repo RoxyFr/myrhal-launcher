@@ -5,13 +5,15 @@ import { CONFIG } from './config';
 export type UpdateState =
   | { state: 'none' }
   | { state: 'checking' }
-  | { state: 'available'; version: string; current: string; notes: string; manual?: boolean }
+  | { state: 'available'; version: string; current: string; notes: string; manual?: boolean; required?: boolean }
   | { state: 'downloading'; percent: number }
   | { state: 'installing' }
   | { state: 'error'; message: string };
 
 type Send = (s: UpdateState) => void;
 let send: Send = () => undefined;
+/** Dernier état envoyé : sert à savoir si une mise à jour attend. */
+let last: UpdateState = { state: 'none' };
 
 /**
  * macOS : sans signature Apple, la mise à jour automatique est impossible.
@@ -54,7 +56,10 @@ function newer(a: string, b: string): boolean {
 }
 
 export function setupUpdater(s: Send) {
-  send = s;
+  send = (u) => {
+    last = u;
+    s(u);
+  };
   if (manualUpdates) return;
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = false;
@@ -95,6 +100,22 @@ export async function checkForUpdate(): Promise<void> {
   if (!updatesSupported()) return;
   if (manualUpdates) return checkManually();
   await autoUpdater.checkForUpdates().catch(() => undefined);
+}
+
+/**
+ * La mise à jour du launcher est obligatoire pour jouer. Vérifie qu'aucune
+ * version plus récente n'existe ; sinon, réaffiche la fenêtre de mise à jour
+ * et renvoie un message d'erreur. Sans connexion, le jeu n'est pas bloqué ici.
+ */
+export async function updateBlocksPlay(): Promise<string | null> {
+  if (!updatesSupported()) return null;
+  if (last.state === 'downloading' || last.state === 'installing') {
+    return 'Mise à jour du launcher en cours : attends la fin pour jouer.';
+  }
+  await checkForUpdate();
+  if (last.state !== 'available') return null;
+  send({ ...last, required: true });
+  return `Mise à jour obligatoire : installe la version ${last.version} du launcher pour jouer.`;
 }
 
 export async function downloadUpdate(): Promise<void> {

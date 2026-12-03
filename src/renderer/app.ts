@@ -148,7 +148,7 @@ function paintRange(input: HTMLInputElement) {
 
 type UpdateState =
   | { state: 'none' | 'checking' | 'installing' }
-  | { state: 'available'; version: string; current: string; notes: string; manual?: boolean }
+  | { state: 'available'; version: string; current: string; notes: string; manual?: boolean; required?: boolean }
   | { state: 'downloading'; percent: number }
   | { state: 'error'; message: string };
 
@@ -175,12 +175,14 @@ function onUpdate(u: UpdateState) {
       $('maj-notes').hidden = !u.notes;
       $('maj-progression').hidden = true;
       $('maj-actions').hidden = false;
-      $('maj-titre').textContent = 'Mise à jour disponible';
       manualUpdate = !!u.manual;
       $('maj-faire').textContent = manualUpdate ? 'Télécharger la nouvelle version' : 'Faire la mise à jour';
-      $('maj-explication').textContent = manualUpdate
-        ? 'Télécharge le nouveau fichier .dmg, puis glisse MYRHAL Launcher dans Applications pour remplacer l’ancienne version.'
-        : "La nouvelle version remplace l'ancienne, puis le launcher redémarre tout seul.";
+      $('maj-explication').textContent =
+        (u.required ? 'Cette mise à jour est obligatoire pour jouer. ' : '') +
+        (manualUpdate
+          ? 'Télécharge le nouveau fichier .dmg, puis glisse MYRHAL Launcher dans Applications pour remplacer l’ancienne version.'
+          : "La nouvelle version remplace l'ancienne, puis le launcher redémarre tout seul.");
+      $('maj-titre').textContent = u.required ? 'Mise à jour obligatoire' : 'Mise à jour disponible';
       etat.textContent = `Version ${u.version} disponible.`;
       modal.hidden = false;
       break;

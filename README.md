@@ -67,7 +67,7 @@
 |---|---|
 | 🔐 Compte Microsoft | Connexion avec ton compte Minecraft Java Edition officiel |
 | 📦 Installation automatique | Minecraft, Fabric, Java, mods, packs de ressources et shader |
-| 🔄 Mises à jour | Nouvelle version proposée au démarrage, en un clic |
+| 🔄 Mises à jour | Nouvelle version proposée au démarrage, en un clic ; obligatoire pour jouer |
 | 🖥️ Réglages Minecraft | Résolution, plein écran, connexion automatique au serveur |
 | 🧩 Mods optionnels | Active ou désactive certains mods, choisis ton shader |
 | 🛠️ Vérifier / réparer | Retélécharge les fichiers abîmés ou manquants |

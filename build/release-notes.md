@@ -1,1 +1,1 @@
-- Si le mod mmorpg-core a été supprimé, le launcher le réinstalle et rappelle les conditions d'utilisation de MYRHAL (rien ne s'affiche lors d'une mise à jour du mod).
+- La mise à jour du launcher est désormais obligatoire pour jouer : si une nouvelle version existe, le bouton Jouer propose de l'installer d'abord.

@@ -9,7 +9,7 @@ import { launchGame } from './launch';
 import { installGame, type Step } from './minecraft';
 import { applyGameOptions, fetchManifest, listShaders, syncModpack, type Manifest } from './modpack';
 import { fetchNews } from './news';
-import { checkForUpdate, downloadUpdate, setupUpdater, updatesSupported } from './updater';
+import { checkForUpdate, downloadUpdate, setupUpdater, updateBlocksPlay, updatesSupported } from './updater';
 import { gameDir } from './paths';
 import { loadSettings, memoryInfo, memoryLimitMb, memorySafeMb, saveSettings, type Settings } from './settings';
 import { fetchSkin } from './skin';
@@ -118,6 +118,11 @@ async function play(): Promise<void> {
   if (busy) return;
   if (!account) throw new Error("Connecte-toi d'abord avec ton compte Microsoft.");
   busy = true;
+  const blocked = await updateBlocksPlay().catch(() => null);
+  if (blocked) {
+    busy = false;
+    throw new Error(blocked);
+  }
   try {
     const root = gameDir();
     const { manifest, javaPath, versionId } = await prepare(root);
