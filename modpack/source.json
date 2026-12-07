@@ -1,5 +1,5 @@
 {
-  "modpackVersion": "0.4.0",
+  "modpackVersion": "0.4.1",
   "minecraft": "26.3",
   "fabricLoader": "0.20.1",
   "server": {
