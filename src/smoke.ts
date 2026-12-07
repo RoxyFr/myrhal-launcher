@@ -10,7 +10,7 @@ import path from 'node:path';
 import { CONFIG } from './main/config';
 import { buildCommand } from './main/launch';
 import { installGame, type Step } from './main/minecraft';
-import { fetchManifest, syncModpack } from './main/modpack';
+import { cleanProtectedRuns, fetchManifest, syncModpack, unlockProtected } from './main/modpack';
 
 async function main() {
   const root = process.env.SMOKE_DIR || path.join(os.tmpdir(), 'myrhal-smoke');
@@ -32,8 +32,17 @@ async function main() {
   await syncModpack(root, manifest, step('Modpack'));
 
   for (const f of manifest.files) {
-    if (!fs.existsSync(path.join(root, f.path))) throw new Error(`Fichier manquant : ${f.path}`);
+    if (f.encrypted) {
+      // Mod protégé : jamais en clair dans mods, seulement déchiffré au lancement.
+      if (fs.existsSync(path.join(root, f.path))) throw new Error(`Mod protégé écrit en clair : ${f.path}`);
+    } else if (!fs.existsSync(path.join(root, f.path))) throw new Error(`Fichier manquant : ${f.path}`);
   }
+  const state = path.join(root, '.smoke-state');
+  const unlocked = await unlockProtected(root, state, manifest);
+  for (const jar of unlocked?.jars ?? []) if (!fs.existsSync(jar)) throw new Error('Mod protégé non déchiffré');
+  await cleanProtectedRuns(state);
+  if (unlocked && fs.existsSync(unlocked.dir)) throw new Error('Dossier temporaire non supprimé');
+  console.log(`Mods protégés OK (${unlocked?.jars.length ?? 0} déchiffré(s) puis supprimé(s))`);
 
   const args = buildCommand({
     root,

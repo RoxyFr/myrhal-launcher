@@ -7,10 +7,19 @@ import { login, logout, restore, type Account } from './auth';
 import { CONFIG } from './config';
 import { launchGame } from './launch';
 import { installGame, type Step } from './minecraft';
-import { applyGameOptions, fetchManifest, listShaders, syncModpack, type Manifest } from './modpack';
+import {
+  applyGameOptions,
+  cleanProtectedRuns,
+  fetchManifest,
+  listShaders,
+  syncModpack,
+  unlockProtected,
+  watchProtectedRun,
+  type Manifest,
+} from './modpack';
 import { fetchNews } from './news';
 import { checkForUpdate, downloadUpdate, setupUpdater, updateBlocksPlay, updatesSupported } from './updater';
-import { gameDir } from './paths';
+import { dataDir, gameDir } from './paths';
 import { loadSettings, memoryInfo, memoryLimitMb, memorySafeMb, saveSettings, type Settings } from './settings';
 import { fetchSkin } from './skin';
 
@@ -132,10 +141,13 @@ async function play(): Promise<void> {
 
     status('Lancement de Minecraft…');
     const settings = loadSettings();
-    await applyGameOptions(root, settings);
+    await applyGameOptions(root, settings, manifest.hiddenMods);
     const address = manifest.server.address ?? CONFIG.serverAddress;
-    const server =
-      settings.autoConnect && address ? `${address}${manifest.server.port ? `:${manifest.server.port}` : ''}` : undefined;
+    const port = manifest.server.address ? manifest.server.port : CONFIG.serverPort;
+    const server = settings.autoConnect && address ? `${address}${port ? `:${port}` : ''}` : undefined;
+    // Mods protégés : déchiffrés hors du dossier mods, le temps de la partie.
+    await cleanProtectedRuns(dataDir());
+    const unlocked = await unlockProtected(root, dataDir(), manifest, settings.disabledMods);
     fs.mkdirSync(logsDir(), { recursive: true });
     const proc = launchGame(
       {
@@ -151,6 +163,7 @@ async function play(): Promise<void> {
         width: settings.width,
         height: settings.height,
         server,
+        extraJvmArgs: unlocked ? [`-Dfabric.addMods=${unlocked.jars.join(path.delimiter)}`] : [],
       },
       path.join(logsDir(), 'jeu-launcher.txt'),
       settings.detach,
@@ -160,7 +173,10 @@ async function play(): Promise<void> {
 
     if (settings.detach) {
       // Jeu détaché : le launcher se ferme et rend toute sa mémoire au jeu.
-      proc.once('spawn', () => setTimeout(() => app.quit(), 1500));
+      proc.once('spawn', () => {
+        if (unlocked && proc.pid) watchProtectedRun(proc.pid, unlocked.dir);
+        setTimeout(() => app.quit(), 1500);
+      });
       proc.once('error', (e) => {
         busy = false;
         logError(e);
@@ -177,6 +193,7 @@ async function play(): Promise<void> {
     win?.destroy();
     proc.on('exit', (code) => {
       attached = null;
+      void cleanProtectedRuns(dataDir());
       busy = false;
       inGame = false;
       notice = code === 0 || code === null ? null : `Le jeu s'est arrêté (code ${code}). Ouvre les logs dans les Réglages.`;

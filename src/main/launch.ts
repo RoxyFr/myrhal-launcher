@@ -28,6 +28,8 @@ export interface LaunchOptions {
   height?: number;
   /** « hôte:port » pour rejoindre directement un serveur. */
   server?: string;
+  /** Arguments Java ajoutés avant la classe principale (ex. -Dfabric.addMods). */
+  extraJvmArgs?: string[];
 }
 
 const osName = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'osx' : 'linux';
@@ -143,7 +145,7 @@ export function buildCommand(o: LaunchOptions): string[] {
     if (game[i].startsWith('--') && game[i + 1] === '') i++;
     else cleaned.push(game[i]);
   }
-  return [...jvm, v.mainClass, ...cleaned];
+  return [...jvm, ...(o.extraJvmArgs ?? []), v.mainClass, ...cleaned];
 }
 
 /**

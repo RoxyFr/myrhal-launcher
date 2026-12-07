@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.SpriteIconButton;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -13,13 +15,13 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
+
+import java.net.URI;
 
 public class MyrhalClient implements ClientModInitializer {
-    /**
-     * Adresse du serveur rejoint par le bouton « Jouer ».
-     * PROVISOIRE : hypixel.net pour les tests, en attendant le serveur MYRHAL.
-     */
-    public static final String SERVER_ADDRESS = "hypixel.net";
+    /** Adresse du serveur rejoint par le bouton « Jouer ». */
+    public static final String SERVER_ADDRESS = "valkyrie.row-hosting.fr:25055";
     public static final String SERVER_NAME = "MYRHAL";
 
     @Override
@@ -31,7 +33,21 @@ public class MyrhalClient implements ClientModInitializer {
             removeButton(screen, "menu.online");
             // « Multijoueur » devient « Jouer » (traduit) et rejoint directement le serveur.
             replacePlayButton(screen);
+            // Liens officiels en haut à gauche (fenêtre de confirmation vanilla avant d'ouvrir le navigateur).
+            addSocialButton(screen, 0, "Discord", "discord", "https://discord.gg/7UWvUwyk9R");
+            addSocialButton(screen, 1, "TikTok", "tiktok", "https://www.tiktok.com/@myrhal_");
+            addSocialButton(screen, 2, "YouTube", "youtube", "https://www.youtube.com/@Myrhal");
         });
+    }
+
+    private static void addSocialButton(Screen screen, int index, String name, String icon, String url) {
+        SpriteIconButton button = SpriteIconButton.builder(Component.literal(name), ConfirmLinkScreen.confirmLink(screen, URI.create(url)), true)
+                .size(20, 20)
+                .sprite(Identifier.fromNamespaceAndPath("myrhal-client", "icon/" + icon), 15, 15)
+                .withTootip()
+                .build();
+        button.setPosition(4 + index * 24, 4);
+        Screens.getWidgets(screen).add(button);
     }
 
     private static AbstractWidget find(Screen screen, String key) {

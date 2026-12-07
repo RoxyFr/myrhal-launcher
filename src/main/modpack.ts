@@ -1,8 +1,10 @@
+import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
-import { downloadAll, fetchJson, type FileTask, type Progress } from './download';
+import { downloadAll, fetchJson, sha1, type FileTask, type Progress } from './download';
 
 declare const __MOD_KEY__: string;
 
@@ -30,6 +32,8 @@ export interface Manifest {
   managedDirs: string[];
   /** Packs de ressources activés à la première installation, dans l'ordre. */
   defaultResourcePacks: string[];
+  /** Identifiants de mods masqués dans la liste des mods du jeu (Mod Menu). */
+  hiddenMods?: string[];
 }
 
 export async function fetchManifest(url: string): Promise<Manifest> {
@@ -53,42 +57,63 @@ export function decrypt(data: Buffer): Buffer {
   return Buffer.concat([d.update(data.subarray(12, data.length - 16)), d.final()]);
 }
 
-/** Mods protégés (chiffrés) déjà installés par le launcher. */
-const installedFile = (root: string) => path.join(root, '.myrhal-installes.json');
+/*
+ * Mods protégés (chiffrés, ex. mmorpg-core)
+ * -----------------------------------------
+ * Ils ne sont jamais écrits en clair dans le dossier mods : le launcher garde
+ * le fichier chiffré dans .myrhal/protege/, le déchiffre au lancement dans un
+ * dossier temporaire au nom aléatoire et le donne à Fabric par
+ * -Dfabric.addMods. Le fichier en clair est supprimé à la fin de la partie
+ * (ou au prochain lancement si le jeu tournait sans le launcher).
+ */
+const protectedDir = (root: string) => path.join(root, '.myrhal', 'protege');
+const protectedStore = (root: string, f: ModpackFile) => path.join(protectedDir(root), `${f.sha1}.bin`);
+/** Mods protégés installés : { chemin, sha1 } (sert à détecter une suppression). */
+const installedFile = (root: string) => path.join(root, '.myrhal', 'protege.json');
 
-function readInstalled(root: string): string[] {
+function readInstalled(root: string): { path: string; sha1: string }[] {
   try {
     const list = JSON.parse(fs.readFileSync(installedFile(root), 'utf8'));
-    return Array.isArray(list) ? list.filter((x) => typeof x === 'string') : [];
+    return Array.isArray(list) ? list.filter((x) => typeof x?.path === 'string' && typeof x?.sha1 === 'string') : [];
   } catch {
     return [];
   }
 }
+
+const modName = (f: ModpackFile) => path.basename(f.path).replace(/-\d[\w.+-]*\.jar$/, '');
 
 /**
  * Installe le modpack. Les mods optionnels désactivés par le joueur ne sont
  * pas téléchargés et sont retirés du dossier mods.
  *
  * Renvoie le nom des mods protégés qui avaient été supprimés à la main. Une
- * mise à jour du mod change le nom du fichier (version) : elle n'est pas
- * comptée comme une suppression.
+ * mise à jour du mod (autre fichier) n'est pas comptée comme une suppression.
  */
 export async function syncModpack(root: string, m: Manifest, onProgress: Progress, disabled: string[] = []): Promise<string[]> {
   const off = new Set(disabled);
   const files = m.files.filter((f) => !(f.optional && off.has(f.path)));
-  const before = new Set(readInstalled(root));
-  const removed = files
-    .filter((f) => f.encrypted && before.has(f.path) && !fs.existsSync(path.resolve(root, f.path)))
-    .map((f) => path.basename(f.path).replace(/-\d[\w.+-]*\.jar$/, ''));
-  const tasks: FileTask[] = files.map((f) => {
+  const plain = files.filter((f) => !f.encrypted);
+  const locked = files.filter((f) => f.encrypted);
+
+  const before = readInstalled(root);
+  const removed = locked
+    .filter((f) => before.some((b) => b.path === f.path && b.sha1 === f.sha1) && !fs.existsSync(protectedStore(root, f)))
+    .map(modName);
+
+  const tasks: FileTask[] = plain.map((f) => {
     const dest = path.resolve(root, f.path);
     if (!dest.startsWith(path.resolve(root) + path.sep)) throw new Error(`Chemin refusé : ${f.path}`);
-    return { url: f.url, dest, sha1: f.sha1, size: f.size, transform: f.encrypted ? decrypt : undefined };
+    return { url: f.url, dest, sha1: f.sha1, size: f.size };
   });
+  for (const f of locked) {
+    // Gardé chiffré : on vérifie seulement qu'il se déchiffre en le bon fichier.
+    tasks.push({ url: f.url, dest: protectedStore(root, f), validate: (d) => decryptsTo(d, f.sha1) });
+  }
   await downloadAll(tasks, onProgress, 8);
 
-  // Retire les fichiers qui ne font plus partie du modpack.
-  const wanted = new Set(files.map((f) => path.resolve(root, f.path)));
+  // Retire les fichiers qui ne font plus partie du modpack (dont les anciens
+  // mods protégés écrits en clair dans mods par les versions précédentes).
+  const wanted = new Set(plain.map((f) => path.resolve(root, f.path)));
   for (const dir of m.managedDirs) {
     const abs = path.resolve(root, dir);
     const entries = await fsp.readdir(abs, { withFileTypes: true }).catch(() => []);
@@ -97,7 +122,12 @@ export async function syncModpack(root: string, m: Manifest, onProgress: Progres
       if (e.isFile() && !wanted.has(p)) await fsp.rm(p, { force: true });
     }
   }
-  await fsp.writeFile(installedFile(root), JSON.stringify(files.filter((f) => f.encrypted).map((f) => f.path)));
+  const keep = new Set(locked.map((f) => `${f.sha1}.bin`));
+  for (const e of await fsp.readdir(protectedDir(root)).catch(() => [] as string[])) {
+    if (!keep.has(e)) await fsp.rm(path.join(protectedDir(root), e), { force: true });
+  }
+  await fsp.writeFile(installedFile(root), JSON.stringify(locked.map((f) => ({ path: f.path, sha1: f.sha1 }))));
+  await fsp.rm(path.join(root, '.myrhal-installes.json'), { force: true });
 
   // Première installation : active les packs de ressources prévus.
   const options = path.join(root, 'options.txt');
@@ -110,6 +140,83 @@ export async function syncModpack(root: string, m: Manifest, onProgress: Progres
   return removed;
 }
 
+function decryptsTo(data: Buffer, expected: string): boolean {
+  try {
+    return sha1(decrypt(data)) === expected;
+  } catch {
+    return false;
+  }
+}
+
+/** Fichiers en clair des parties précédentes, à supprimer (dataDir/…). */
+const runList = (stateDir: string) => path.join(stateDir, 'temp-jeu.json');
+
+/** Supprime les fichiers temporaires des parties précédentes (ceux encore ouverts restent). */
+export async function cleanProtectedRuns(stateDir: string): Promise<void> {
+  let dirs: string[] = [];
+  try {
+    dirs = JSON.parse(await fsp.readFile(runList(stateDir), 'utf8'));
+  } catch {
+    return;
+  }
+  const left: string[] = [];
+  for (const d of Array.isArray(dirs) ? dirs : []) {
+    if (typeof d !== 'string' || !path.basename(d).startsWith('.mr-')) continue;
+    await fsp.rm(d, { recursive: true, force: true }).catch(() => left.push(d));
+    if (fs.existsSync(d)) left.push(d);
+  }
+  await fsp.writeFile(runList(stateDir), JSON.stringify([...new Set(left)]));
+}
+
+/**
+ * Déchiffre les mods protégés pour une partie. Renvoie le dossier temporaire
+ * (à supprimer après la partie) et les fichiers à donner à Fabric.
+ */
+/**
+ * Jeu détaché (le launcher se ferme) : un petit processus Node indépendant
+ * attend la fin du jeu puis supprime le dossier temporaire des mods protégés.
+ */
+export function watchProtectedRun(pid: number, dir: string): void {
+  if (!path.basename(dir).startsWith('.mr-')) return;
+  const script =
+    "const [pid,dir]=process.argv.slice(-2);const fs=require('fs');" +
+    "const t=setInterval(()=>{try{process.kill(+pid,0)}catch{clearInterval(t);" +
+    "for(let i=0;i<10;i++){try{fs.rmSync(dir,{recursive:true,force:true});break}catch{}}}},5000);";
+  const child = spawn(process.execPath, ['-e', script, String(pid), dir], {
+    detached: true,
+    stdio: 'ignore',
+    windowsHide: true,
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+  });
+  child.on('error', () => {});
+  child.unref();
+}
+
+export async function unlockProtected(
+  root: string,
+  stateDir: string,
+  m: Manifest,
+  disabled: string[] = [],
+): Promise<{ dir: string; jars: string[] } | null> {
+  const off = new Set(disabled);
+  const locked = m.files.filter((f) => f.encrypted && !(f.optional && off.has(f.path)));
+  if (!locked.length) return null;
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), '.mr-'));
+  // Noté avant d'écrire : le dossier sera supprimé même si le lancement échoue.
+  const list = await fsp.readFile(runList(stateDir), 'utf8').then(JSON.parse).catch(() => []);
+  await fsp.mkdir(stateDir, { recursive: true });
+  await fsp.writeFile(runList(stateDir), JSON.stringify([...(Array.isArray(list) ? list : []), dir]));
+  const jars: string[] = [];
+  for (const f of locked) {
+    const data = decrypt(await fsp.readFile(protectedStore(root, f)));
+    if (sha1(data) !== f.sha1) throw new Error('Fichier protégé invalide : lance « Vérifier les fichiers ».');
+    const jar = path.join(dir, `${crypto.randomBytes(8).toString('hex')}.jar`);
+    await fsp.writeFile(jar, data, { mode: 0o600 });
+    jars.push(jar);
+  }
+  return { dir, jars };
+}
+
 /** Shaders présents dans le dossier shaderpacks (fichiers .zip et dossiers). */
 export async function listShaders(root: string): Promise<string[]> {
   const entries = await fsp.readdir(path.join(root, 'shaderpacks'), { withFileTypes: true }).catch(() => []);
@@ -117,6 +224,23 @@ export async function listShaders(root: string): Promise<string[]> {
     .filter((e) => e.isDirectory() || e.name.toLowerCase().endsWith('.zip'))
     .map((e) => e.name)
     .sort((a, b) => a.localeCompare(b));
+}
+
+/** Masque des mods dans la liste de Mod Menu (option « hidden_mods » de config/modmenu.json). */
+async function hideInModMenu(root: string, ids: string[]): Promise<void> {
+  if (!ids.length) return;
+  const file = path.join(root, 'config', 'modmenu.json');
+  let cfg: Record<string, unknown> = {};
+  try {
+    cfg = JSON.parse(await fsp.readFile(file, 'utf8'));
+  } catch {
+    // Pas encore de configuration : Mod Menu complète les autres options.
+  }
+  const hidden = Array.isArray(cfg.hidden_mods) ? (cfg.hidden_mods as unknown[]).filter((x) => typeof x === 'string') : [];
+  if (ids.every((id) => hidden.includes(id))) return;
+  cfg.hidden_mods = [...new Set([...hidden, ...ids])];
+  await fsp.mkdir(path.dirname(file), { recursive: true });
+  await fsp.writeFile(file, JSON.stringify(cfg, null, 2));
 }
 
 /** Remplace (ou ajoute) les clés données dans un fichier « clé<sep>valeur ». */
@@ -133,7 +257,12 @@ async function setKeys(file: string, sep: string, values: Record<string, string>
 }
 
 /** Applique les réglages du launcher au jeu : plein écran et shader (Iris). */
-export async function applyGameOptions(root: string, o: { fullscreen: boolean; shader: string }): Promise<void> {
+export async function applyGameOptions(
+  root: string,
+  o: { fullscreen: boolean; shader: string },
+  hiddenMods: string[] = [],
+): Promise<void> {
+  await hideInModMenu(root, hiddenMods);
   await setKeys(path.join(root, 'options.txt'), ':', { fullscreen: String(o.fullscreen) });
   const shaders = await listShaders(root);
   const on = !!o.shader && shaders.includes(o.shader);

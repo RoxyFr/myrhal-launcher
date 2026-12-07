@@ -25,9 +25,10 @@ export const CONFIG = {
   microsoftClientId: '00000000402b5328',
   /**
    * Serveur rejoint par « Connexion automatique » (Réglages › Minecraft)
-   * quand le manifeste n'en donne pas. PROVISOIRE : adresse de test.
+   * quand le manifeste n'en donne pas.
    */
-  serverAddress: 'hypixel.net',
+  serverAddress: 'valkyrie.row-hosting.fr',
+  serverPort: 25055,
   /** Mémoire par défaut donnée au jeu (Mo). */
   defaultMaxMemoryMb: 4096,
 } as const;

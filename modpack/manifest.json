@@ -1,11 +1,15 @@
 {
   "formatVersion": 1,
-  "modpackVersion": "0.3.2",
+  "modpackVersion": "0.4.0",
   "minecraft": "26.3",
   "fabricLoader": "0.20.1",
   "server": {
-    "address": null
+    "address": "valkyrie.row-hosting.fr",
+    "port": 25055
   },
+  "hiddenMods": [
+    "mmorpg"
+  ],
   "files": [
     {
       "path": "mods/AmbientSounds_FABRIC_v6.3.11_mc26.3.jar",
@@ -178,10 +182,10 @@
       "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/s9SjoFu1/yet_another_config_lib_v3-3.9.7%2B26.3-fabric.jar"
     },
     {
-      "path": "mods/myrhal-client-1.1.1.jar",
-      "sha1": "9274fb08690ebf9797f3f583981fbbcb33456cee",
-      "size": 141424,
-      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/myrhal-client-1.1.1.jar"
+      "path": "mods/myrhal-client-1.2.0.jar",
+      "sha1": "c572e4282ee5f96165010921b691e75b09726119",
+      "size": 144007,
+      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/myrhal-client-1.2.0.jar"
     },
     {
       "path": "resourcepacks/A Good Place Sample Pack.zip",
@@ -206,6 +210,19 @@
       "sha1": "7a9a6b667b89d6b442837c5c367cd6cc8356b400",
       "size": 567391,
       "url": "https://cdn.modrinth.com/data/R6NEzAwj/versions/QJiYQisE/ComplementaryUnbound_r5.10.zip"
+    },
+    {
+      "path": "mods/fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+      "sha1": "0f6486d270a42d8004139b593fee2367756a3b2b",
+      "size": 8344584,
+      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar"
+    },
+    {
+      "path": "mods/zoomify-2.17.1+mc26.3-universal.jar",
+      "sha1": "d8ec7d073d20ad570590bc5190eff1afb66d01de",
+      "size": 580539,
+      "url": "https://cdn.modrinth.com/data/w7ThoJFB/versions/x1VV74PR/zoomify-2.17.1%2Bmc26.3-universal.jar",
+      "optional": "Zoomify"
     }
   ],
   "managedDirs": [

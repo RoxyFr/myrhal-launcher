@@ -1,1 +1,4 @@
-- La mise à jour du launcher est désormais obligatoire pour jouer : si une nouvelle version existe, le bouton Jouer propose de l'installer d'abord.
+- Le mod MYRHAL (mmorpg-core) est désormais protégé : il n'est plus installé dans le dossier mods ni affiché dans la liste des mods. Il est déchiffré uniquement le temps de la partie, puis supprimé.
+- Nouveau mod optionnel : Zoomify (zoom), activable et désactivable dans Réglages › Mods, comme Voice Chat.
+- Écran titre : boutons Discord, TikTok et YouTube en haut à gauche.
+- Nouvelle adresse du serveur : valkyrie.row-hosting.fr:25055.

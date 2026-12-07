@@ -63,6 +63,19 @@ for (const o of overrides) {
   console.log(`+ ajouté : ${path.basename(o)}`);
   entries.push([`mods/${path.basename(o)}`, o]);
 }
+// Mods pris directement sur Modrinth (absents de l'instance), listés dans « downloadMods » (URL).
+for (const url of src.downloadMods ?? []) {
+  const name = decodeURIComponent(url.split('/').pop());
+  const cache = path.join(os.tmpdir(), 'myrhal-modpack-cache', name);
+  if (!fs.existsSync(cache)) {
+    const r = await fetch(url, { headers: { 'User-Agent': 'myrhal-launcher-modpack' } });
+    if (!r.ok) throw new Error(`Téléchargement impossible (${r.status}) : ${url}`);
+    fs.mkdirSync(path.dirname(cache), { recursive: true });
+    fs.writeFileSync(cache, Buffer.from(await r.arrayBuffer()));
+  }
+  console.log(`+ Modrinth : ${name}`);
+  entries.push([`mods/${name}`, cache]);
+}
 for (const f of src.resourcePacks) entries.push([`resourcepacks/${f}`, path.join(mc, 'resourcepacks', f)]);
 for (const f of src.shaderPacks) entries.push([`shaderpacks/${f}`, path.join(mc, 'shaderpacks', f)]);
 
@@ -133,6 +146,7 @@ const manifest = {
   minecraft: src.minecraft,
   fabricLoader: src.fabricLoader,
   server: src.server,
+  ...(src.hiddenMods?.length ? { hiddenMods: src.hiddenMods } : {}),
   files,
   managedDirs: src.managedDirs,
   defaultResourcePacks: src.enabledResourcePacks,

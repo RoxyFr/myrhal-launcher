@@ -12,6 +12,8 @@ export interface FileTask {
   executable?: boolean;
   /** Transformation avant écriture (ex. déchiffrement). */
   transform?: (data: Buffer) => Buffer;
+  /** Vérification du contenu quand le SHA-1 du fichier écrit n'est pas connu (fichier chiffré). */
+  validate?: (data: Buffer) => boolean;
 }
 
 export type Progress = (done: number, total: number) => void;
@@ -57,6 +59,7 @@ async function isValid(task: FileTask): Promise<boolean> {
     const st = await fsp.stat(task.dest);
     if (task.size !== undefined && st.size !== task.size) return false;
     if (task.sha1) return (await sha1File(task.dest)) === task.sha1;
+    if (task.validate) return task.validate(await fsp.readFile(task.dest));
     return true;
   } catch {
     return false;
@@ -68,7 +71,7 @@ async function downloadOne(task: FileTask): Promise<void> {
     const res = await fetchRetry(task.url);
     let data: Buffer = Buffer.from(await res.arrayBuffer());
     if (task.transform) data = task.transform(data);
-    if (task.sha1 && sha1(data) !== task.sha1) {
+    if ((task.sha1 && sha1(data) !== task.sha1) || (task.validate && !task.validate(data))) {
       if (attempt === 2) throw new Error(`Fichier corrompu : ${path.basename(task.dest)}`);
       continue;
     }
