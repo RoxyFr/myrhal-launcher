@@ -1,5 +1,5 @@
 {
-  "modpackVersion": "0.4.1",
+  "modpackVersion": "0.4.2",
   "minecraft": "26.3",
   "fabricLoader": "0.20.1",
   "server": {
@@ -38,7 +38,7 @@
     "zoomify-*.jar": "Zoomify"
   },
   "extraMods": [
-    "client-mod/build/libs/myrhal-client-1.2.0.jar"
+    "client-mod/build/libs/myrhal-client-1.2.1.jar"
   ],
   "hiddenMods": [
     "mmorpg"
