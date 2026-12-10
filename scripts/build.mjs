@@ -18,6 +18,17 @@ if (!modKey || Buffer.from(modKey, 'base64').length !== 32) {
   modKey = '';
 }
 
+// Empreinte (scrypt) du mot de passe bêta : jamais dans le dépôt, jamais le mot de passe en clair.
+// CI : secret MYRHAL_BETA_HASH. Local : ~/.config/myrhal-launcher/beta-hash.
+let betaHash = process.env.MYRHAL_BETA_HASH?.trim();
+const betaFile = path.join(os.homedir(), '.config', 'myrhal-launcher', 'beta-hash');
+if (!betaHash && fs.existsSync(betaFile)) betaHash = fs.readFileSync(betaFile, 'utf8').trim();
+if (!/^scrypt:\d+:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+$/.test(betaHash ?? '')) {
+  if (process.env.CI) throw new Error('MYRHAL_BETA_HASH manquante ou invalide.');
+  console.warn('⚠ Empreinte du mot de passe bêta absente : en mode bêta, aucun mot de passe ne sera accepté.');
+  betaHash = '';
+}
+
 fs.rmSync(out, { recursive: true, force: true });
 
 const common = { bundle: true, platform: 'node', target: 'node22', sourcemap: false, logLevel: 'info' };
@@ -30,7 +41,7 @@ await build({
   external: ['electron'],
   packages: 'external',
   minify: true,
-  define: { __MOD_KEY__: JSON.stringify(modKey) },
+  define: { __MOD_KEY__: JSON.stringify(modKey), __BETA_HASH__: JSON.stringify(betaHash) },
 });
 
 // Test automatique d'installation (non inclus dans le launcher).

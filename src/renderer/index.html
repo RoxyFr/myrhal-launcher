@@ -287,6 +287,26 @@
     </div>
   </div>
 
+  <!-- Accès bêta : mot de passe demandé quand le site réserve le launcher aux bêta-testeurs -->
+  <div class="voile" id="beta" hidden>
+    <form class="modale modale-alerte" id="beta-form" role="alertdialog" aria-modal="true" aria-labelledby="beta-titre">
+      <div class="modale-icone">
+        <svg viewBox="0 0 24 24"><path d="M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5zM12 15v2" /></svg>
+      </div>
+      <h2 id="beta-titre">Accès bêta-testeurs</h2>
+      <p class="protege-intro">Le launcher est réservé aux <strong>bêta-testeurs</strong> pendant la bêta fermée. Entrez le mot de passe bêta pour continuer.</p>
+      <input class="beta-champ" id="beta-mdp" type="password" autocomplete="off" spellcheck="false" placeholder="Mot de passe bêta" aria-label="Mot de passe bêta" />
+      <p class="beta-erreur" id="beta-erreur" role="alert" hidden>Mot de passe incorrect.</p>
+      <div class="protege-texte beta-avertissement">
+        <p><b>Attention :</b> si vous n'êtes pas bêta-testeur et que quelqu'un vous a passé ce mot de passe, vous serez <b>banni définitivement</b> du serveur MYRHAL.</p>
+      </div>
+      <div class="modale-actions">
+        <button class="btn btn-secondaire" type="button" id="beta-quitter">Quitter</button>
+        <button class="btn btn-or" type="submit" id="beta-valider">Valider</button>
+      </div>
+    </form>
+  </div>
+
   <div class="toast" id="toast" role="alert" hidden></div>
 
   <script src="app.js"></script>

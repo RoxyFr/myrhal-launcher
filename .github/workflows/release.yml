@@ -25,6 +25,7 @@ jobs:
         run: npm run build
         env:
           MYRHAL_MOD_KEY: ${{ secrets.MYRHAL_MOD_KEY }}
+          MYRHAL_BETA_HASH: ${{ secrets.MYRHAL_BETA_HASH }}
 
       - name: Test d'installation (Minecraft, Fabric, Java, modpack)
         run: node dist/smoke.js
@@ -65,6 +66,7 @@ jobs:
         run: npm run build
         env:
           MYRHAL_MOD_KEY: ${{ secrets.MYRHAL_MOD_KEY }}
+          MYRHAL_BETA_HASH: ${{ secrets.MYRHAL_BETA_HASH }}
 
       - name: Test d'installation (Minecraft, Fabric, Java, modpack)
         run: node dist/smoke.js
@@ -120,6 +122,7 @@ jobs:
         run: npm run build
         env:
           MYRHAL_MOD_KEY: ${{ secrets.MYRHAL_MOD_KEY }}
+          MYRHAL_BETA_HASH: ${{ secrets.MYRHAL_BETA_HASH }}
 
       - name: Test d'installation (Minecraft, Fabric, Java, modpack)
         run: node dist/smoke.js

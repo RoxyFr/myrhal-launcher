@@ -416,3 +416,12 @@ input[type='range']::-webkit-slider-thumb {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Accès bêta ---------- */
+.beta-champ {
+  width: 100%; padding: 11px 14px; border-radius: 8px; text-align: center; letter-spacing: .06em;
+  background: rgb(0 0 0 / .3); border: 1px solid var(--cendre); color: var(--parchemin); font: inherit; font-size: 16px;
+}
+.beta-champ:focus { outline: none; border-color: var(--or); }
+.beta-erreur { color: #f3c9c3; font-size: 14px; }
+.beta-avertissement { max-height: none; }

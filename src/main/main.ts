@@ -3,7 +3,7 @@ import type { ChildProcess as Proc } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CLOSED_MESSAGE, CLOSED_TITLE, checkLauncherAccess, type LauncherAccess } from './access';
+import { CLOSED_MESSAGE, CLOSED_TITLE, betaUnlocked, checkLauncherAccess, unlockBeta, type AccessMode } from './access';
 import { login, logout, restore, type Account } from './auth';
 import { CONFIG } from './config';
 import { launchGame } from './launch';
@@ -127,7 +127,10 @@ async function prepare(root: string): Promise<{ manifest: Manifest; javaPath: st
 let attached: Proc | null = null;
 
 /** Vérification « launcher fermé » (site), lancée au démarrage ; refaite avant chaque partie. */
-let access: Promise<LauncherAccess> = Promise.resolve({ open: true });
+let access: Promise<AccessMode> = Promise.resolve('open');
+
+/** Mode bêta et mot de passe pas encore validé sur cet ordinateur. */
+const betaLocked = async () => (await access) === 'beta' && !betaUnlocked();
 
 /** Launcher fermé par le site : message, puis fermeture. */
 async function closeLauncher(): Promise<void> {
@@ -149,7 +152,11 @@ async function closeLauncher(): Promise<void> {
 async function play(): Promise<void> {
   if (busy) return;
   access = checkLauncherAccess();
-  if (!(await access).open) return closeLauncher();
+  if ((await access) === 'closed') return closeLauncher();
+  if (await betaLocked()) {
+    send('beta-required');
+    return;
+  }
   if (!account) throw new Error("Connecte-toi d'abord avec ton compte Microsoft.");
   busy = true;
   const blocked = await updateBlocksPlay().catch(() => null);
@@ -260,6 +267,8 @@ async function syncShaderFromGame(): Promise<void> {
 }
 
 function registerIpc() {
+  ipcMain.handle('access', async () => ({ betaRequired: await betaLocked() }));
+  ipcMain.handle('beta-unlock', (_e, password: string) => unlockBeta(password));
   ipcMain.handle('init', async () => {
     account = offlineTest ? offlineAccount(offlineTest) : await restore();
     await syncShaderFromGame();
@@ -364,7 +373,7 @@ if (!app.requestSingleInstanceLock()) {
     registerIpc();
     createWindow();
     access = checkLauncherAccess();
-    void access.then((a) => (a.open ? undefined : closeLauncher()));
+    void access.then((m) => (m === 'closed' ? closeLauncher() : undefined));
     setupUpdater((s) => send('update', s));
   });
   // Ne pas quitter quand la fenêtre est fermée pour laisser la place au jeu.

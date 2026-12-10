@@ -2,6 +2,8 @@ import { contextBridge, ipcRenderer } from 'electron';
 
 const api = {
   init: () => ipcRenderer.invoke('init'),
+  access: () => ipcRenderer.invoke('access') as Promise<{ betaRequired: boolean }>,
+  betaUnlock: (password: string) => ipcRenderer.invoke('beta-unlock', password) as Promise<boolean>,
   login: () => ipcRenderer.invoke('login'),
   logout: () => ipcRenderer.invoke('logout'),
   play: () => ipcRenderer.invoke('play'),
@@ -24,7 +26,7 @@ const api = {
   minimize: () => ipcRenderer.invoke('win-minimize'),
   maximize: () => ipcRenderer.invoke('win-maximize'),
   close: () => ipcRenderer.invoke('win-close'),
-  on: (channel: 'status' | 'game' | 'update' | 'protected-removed', cb: (payload: any) => void) => {
+  on: (channel: 'status' | 'game' | 'update' | 'protected-removed' | 'beta-required', cb: (payload: any) => void) => {
     ipcRenderer.on(channel, (_e, p) => cb(p));
   },
 };

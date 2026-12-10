@@ -1,1 +1,4 @@
-- Le launcher peut être fermé temporairement depuis le site : quand le téléchargement du launcher est désactivé sur le site, le launcher affiche « Launcher temporairement fermé » et se ferme au démarrage (et au clic sur Jouer). Sans connexion au site, il reste utilisable.
+- Accès au launcher piloté par le site :
+  - « Bloqué » : le launcher affiche « Launcher temporairement fermé » et se ferme ;
+  - « Bêta-testeurs uniquement » : le launcher demande le mot de passe bêta (une seule fois par ordinateur).
+- Sans connexion au site, le launcher reste utilisable.

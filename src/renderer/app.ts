@@ -495,6 +495,32 @@ async function main() {
   // Mises à jour
   api.on('update', onUpdate);
 
+  // Accès bêta : mot de passe demandé (au démarrage ou au clic sur Jouer).
+  const showBeta = () => {
+    $('beta').hidden = false;
+    ($('beta-mdp') as HTMLInputElement).focus();
+  };
+  api.on('beta-required', showBeta);
+  $('beta-quitter').addEventListener('click', () => api.close());
+  $('beta-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const field = $('beta-mdp') as HTMLInputElement;
+    const ok$ = $('beta-valider') as HTMLButtonElement;
+    if (!field.value) return field.focus();
+    ok$.disabled = true;
+    $('beta-erreur').hidden = true;
+    const ok = await api.betaUnlock(field.value).catch(() => false);
+    ok$.disabled = false;
+    if (ok) {
+      field.value = '';
+      $('beta').hidden = true;
+      return;
+    }
+    $('beta-erreur').hidden = false;
+    field.select();
+  });
+  api.access().then((a) => (a.betaRequired ? showBeta() : undefined)).catch(() => {});
+
   // Mod protégé supprimé : le jeu ne se lance qu'une fois le message lu.
   api.on('protected-removed', (mods: string[]) => {
     $('protege-mods').textContent = mods.join(', ');
