@@ -9,9 +9,11 @@ import { launchGame } from './launch';
 import { installGame, type Step } from './minecraft';
 import {
   applyGameOptions,
+  applyShader,
   cleanProtectedRuns,
   fetchManifest,
   listShaders,
+  readGameShader,
   syncModpack,
   unlockProtected,
   watchProtectedRun,
@@ -225,9 +227,19 @@ async function repair(): Promise<void> {
   }
 }
 
+/**
+ * Reprend le shader choisi depuis le jeu (menu d'Iris) : sans ça, le launcher
+ * réécrivait son propre choix au lancement suivant et le shader disparaissait.
+ */
+async function syncShaderFromGame(): Promise<void> {
+  const shader = await readGameShader(gameDir()).catch(() => undefined);
+  if (shader !== undefined && shader !== loadSettings().shader) saveSettings({ shader });
+}
+
 function registerIpc() {
   ipcMain.handle('init', async () => {
     account = offlineTest ? offlineAccount(offlineTest) : await restore();
+    await syncShaderFromGame();
     const result = {
       account: account && { name: account.name, uuid: account.uuid },
       settings: loadSettings(),
@@ -279,7 +291,13 @@ function registerIpc() {
     fs.copyFileSync(r.filePaths[0], path.join(dir, name));
     return name;
   });
-  ipcMain.handle('settings', (_e, s: Partial<Settings>) => saveSettings(s));
+  ipcMain.handle('settings', async (_e, s: Partial<Settings>) => {
+    const saved = saveSettings(s);
+    // Shader choisi dans le launcher : écrit tout de suite pour Iris, afin
+    // qu'il ne soit pas remplacé par l'ancien choix au prochain démarrage.
+    if (s.shader !== undefined) await applyShader(gameDir(), saved.shader).catch(() => {});
+    return saved;
+  });
   ipcMain.handle('open-logs', () => {
     fs.mkdirSync(logsDir(), { recursive: true });
     return shell.openPath(logsDir());

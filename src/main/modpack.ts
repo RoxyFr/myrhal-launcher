@@ -256,6 +256,55 @@ async function setKeys(file: string, sep: string, values: Record<string, string>
   await fsp.writeFile(file, lines.join('\n') + '\n');
 }
 
+/** Lit un fichier .properties Java (format écrit par Iris). */
+function parseProperties(text: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trimStart();
+    if (!line || line.startsWith('#') || line.startsWith('!')) continue;
+    const m = /^((?:\\.|[^=:\s\\])+)\s*[=:\s]\s*(.*)$/.exec(line);
+    if (!m) continue;
+    const unescape = (s: string) =>
+      s.replace(/\\(u[0-9a-fA-F]{4}|.)/g, (_, c: string) =>
+        c.length === 5 ? String.fromCharCode(parseInt(c.slice(1), 16)) : ({ t: '\t', n: '\n', r: '\r', f: '\f' } as Record<string, string>)[c] ?? c,
+      );
+    out[unescape(m[1])] = unescape(m[2]);
+  }
+  return out;
+}
+
+/** Valeur .properties sûre : caractères spéciaux et non-ASCII échappés (lisible quel que soit l'encodage). */
+function escapeProperty(v: string): string {
+  return v
+    .replace(/\\/g, '\\\\')
+    .replace(/^ /, '\\ ')
+    .replace(/[^\x20-\x7e]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+}
+
+/**
+ * Shader actif d'après Iris (config/iris.properties) : c'est là que le jeu
+ * enregistre un shader choisi depuis son propre menu. '' = désactivé ;
+ * undefined = rien d'exploitable (pas encore de fichier, ou shader absent du dossier).
+ */
+export async function readGameShader(root: string): Promise<string | undefined> {
+  const text = await fsp.readFile(path.join(root, 'config', 'iris.properties'), 'utf8').catch(() => null);
+  if (text === null) return undefined;
+  const p = parseProperties(text);
+  if (p.enableShaders === undefined) return undefined;
+  if (p.enableShaders.trim() !== 'true') return '';
+  const pack = (p.shaderPack ?? '').trim();
+  return pack && (await listShaders(root)).includes(pack) ? pack : undefined;
+}
+
+/** Écrit le shader dans la configuration d'Iris ('' ou shader introuvable = désactivé). */
+export async function applyShader(root: string, shader: string): Promise<void> {
+  const on = !!shader && (await listShaders(root)).includes(shader);
+  await setKeys(path.join(root, 'config', 'iris.properties'), '=', {
+    enableShaders: String(on),
+    ...(on ? { shaderPack: escapeProperty(shader) } : {}),
+  });
+}
+
 /** Applique les réglages du launcher au jeu : plein écran et shader (Iris). */
 export async function applyGameOptions(
   root: string,
@@ -264,10 +313,5 @@ export async function applyGameOptions(
 ): Promise<void> {
   await hideInModMenu(root, hiddenMods);
   await setKeys(path.join(root, 'options.txt'), ':', { fullscreen: String(o.fullscreen) });
-  const shaders = await listShaders(root);
-  const on = !!o.shader && shaders.includes(o.shader);
-  await setKeys(path.join(root, 'config', 'iris.properties'), '=', {
-    enableShaders: String(on),
-    ...(on ? { shaderPack: o.shader } : {}),
-  });
+  await applyShader(root, o.shader);
 }

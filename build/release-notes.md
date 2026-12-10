@@ -1,4 +1,1 @@
-- Le mod MYRHAL (mmorpg-core) est désormais protégé : il n'est plus installé dans le dossier mods ni affiché dans la liste des mods. Il est déchiffré uniquement le temps de la partie, puis supprimé.
-- Nouveau mod optionnel : Zoomify (zoom), activable et désactivable dans Réglages › Mods, comme Voice Chat.
-- Écran titre : boutons Discord, TikTok et YouTube en haut à gauche.
-- Nouvelle adresse du serveur : valkyrie.row-hosting.fr:25055.
+- Correction : le shader choisi dans le jeu (menu d'Iris) n'est plus désactivé à chaque redémarrage du launcher. Le launcher reprend désormais le choix fait dans le jeu, et un shader choisi dans le launcher est enregistré tout de suite.
