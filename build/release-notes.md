@@ -1,1 +1,1 @@
-- Correction : le shader choisi dans le jeu (menu d'Iris) n'est plus désactivé à chaque redémarrage du launcher. Le launcher reprend désormais le choix fait dans le jeu, et un shader choisi dans le launcher est enregistré tout de suite.
+- Le launcher peut être fermé temporairement depuis le site : quand le téléchargement du launcher est désactivé sur le site, le launcher affiche « Launcher temporairement fermé » et se ferme au démarrage (et au clic sur Jouer). Sans connexion au site, il reste utilisable.

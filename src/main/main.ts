@@ -3,6 +3,7 @@ import type { ChildProcess as Proc } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { CLOSED_MESSAGE, CLOSED_TITLE, checkLauncherAccess, type LauncherAccess } from './access';
 import { login, logout, restore, type Account } from './auth';
 import { CONFIG } from './config';
 import { launchGame } from './launch';
@@ -125,8 +126,30 @@ async function prepare(root: string): Promise<{ manifest: Manifest; javaPath: st
 /** Jeu lancé par le launcher et non détaché : arrêté si le launcher quitte. */
 let attached: Proc | null = null;
 
+/** Vérification « launcher fermé » (site), lancée au démarrage ; refaite avant chaque partie. */
+let access: Promise<LauncherAccess> = Promise.resolve({ open: true });
+
+/** Launcher fermé par le site : message, puis fermeture. */
+async function closeLauncher(): Promise<void> {
+  win?.hide();
+  const r = await dialog.showMessageBox({
+    type: 'warning',
+    title: CLOSED_TITLE,
+    message: CLOSED_TITLE,
+    detail: CLOSED_MESSAGE,
+    buttons: ['Rejoindre le Discord', 'Fermer'],
+    defaultId: 1,
+    cancelId: 1,
+    noLink: true,
+  });
+  if (r.response === 0) await shell.openExternal(CONFIG.links.discord).catch(() => {});
+  app.exit(0);
+}
+
 async function play(): Promise<void> {
   if (busy) return;
+  access = checkLauncherAccess();
+  if (!(await access).open) return closeLauncher();
   if (!account) throw new Error("Connecte-toi d'abord avec ton compte Microsoft.");
   busy = true;
   const blocked = await updateBlocksPlay().catch(() => null);
@@ -340,6 +363,8 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     registerIpc();
     createWindow();
+    access = checkLauncherAccess();
+    void access.then((a) => (a.open ? undefined : closeLauncher()));
     setupUpdater((s) => send('update', s));
   });
   // Ne pas quitter quand la fenêtre est fermée pour laisser la place au jeu.

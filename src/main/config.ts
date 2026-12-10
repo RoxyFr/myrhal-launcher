@@ -7,6 +7,13 @@ export const CONFIG = {
   manifestUrl:
     process.env.MYRHAL_MANIFEST_URL ||
     'https://raw.githubusercontent.com/RoxyFr/myrhal-launcher/main/modpack/manifest.json',
+  /**
+   * Réglages du site (Pages CMS). « launcher.enabled » à false = launcher
+   * temporairement fermé (voir access.ts).
+   */
+  siteSettingsUrl:
+    process.env.MYRHAL_SITE_SETTINGS_URL ||
+    'https://raw.githubusercontent.com/RoxyFr/Myrhal/main/src/data/cms/site.json',
   /** Flux RSS des actualités du site officiel. */
   newsUrl: 'https://roxyfr.github.io/Myrhal/rss.xml',
   /** Dépôt GitHub du launcher (Releases). */
