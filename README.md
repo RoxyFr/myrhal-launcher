@@ -11,15 +11,15 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-0.8.0-c9a45c?style=for-the-badge" alt="Version 0.8.0">
+  <img src="https://img.shields.io/badge/Version-0.8.1-c9a45c?style=for-the-badge" alt="Version 0.8.1">
   <img src="https://img.shields.io/badge/Minecraft-26.3_Fabric-5b8a3c?style=for-the-badge" alt="Minecraft 26.3 Fabric">
   <img src="https://img.shields.io/badge/Serveur-En_développement-8a5a2b?style=for-the-badge" alt="Serveur en développement">
 </p>
 
 <p align="center">
-  <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.8.0/MYRHAL-Launcher-Setup-0.8.0.exe"><img src="https://img.shields.io/badge/Télécharger-Windows-3f6fb5?style=for-the-badge&logo=windows&logoColor=white" alt="Télécharger pour Windows"></a>
-  <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.8.0/MYRHAL-Launcher-0.8.0.AppImage"><img src="https://img.shields.io/badge/Télécharger-Linux-c2386f?style=for-the-badge&logo=linux&logoColor=white" alt="Télécharger pour Linux"></a>
-  <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.8.0/MYRHAL-Launcher-0.8.0-mac.dmg"><img src="https://img.shields.io/badge/Télécharger-macOS-555555?style=for-the-badge&logo=apple&logoColor=white" alt="Télécharger pour macOS"></a>
+  <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.8.1/MYRHAL-Launcher-Setup-0.8.1.exe"><img src="https://img.shields.io/badge/Télécharger-Windows-3f6fb5?style=for-the-badge&logo=windows&logoColor=white" alt="Télécharger pour Windows"></a>
+  <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.8.1/MYRHAL-Launcher-0.8.1.AppImage"><img src="https://img.shields.io/badge/Télécharger-Linux-c2386f?style=for-the-badge&logo=linux&logoColor=white" alt="Télécharger pour Linux"></a>
+  <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.8.1/MYRHAL-Launcher-0.8.1-mac.dmg"><img src="https://img.shields.io/badge/Télécharger-macOS-555555?style=for-the-badge&logo=apple&logoColor=white" alt="Télécharger pour macOS"></a>
 </p>
 
 <p align="center">
@@ -86,21 +86,21 @@
   <tr valign="top">
     <td>
       <ol>
-        <li>Télécharge <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.8.0/MYRHAL-Launcher-Setup-0.8.0.exe"><b>MYRHAL-Launcher-Setup-0.8.0.exe</b></a>.</li>
+        <li>Télécharge <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.8.1/MYRHAL-Launcher-Setup-0.8.1.exe"><b>MYRHAL-Launcher-Setup-0.8.1.exe</b></a>.</li>
         <li>Lance-le : il s'installe sans droits administrateur et crée un raccourci.</li>
         <li>Si SmartScreen s'affiche : <b>Informations complémentaires</b> → <b>Exécuter quand même</b> (le fichier n'est pas signé).</li>
       </ol>
     </td>
     <td>
       <ol>
-        <li>Télécharge <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.8.0/MYRHAL-Launcher-0.8.0.AppImage"><b>MYRHAL-Launcher-0.8.0.AppImage</b></a>.</li>
+        <li>Télécharge <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.8.1/MYRHAL-Launcher-0.8.1.AppImage"><b>MYRHAL-Launcher-0.8.1.AppImage</b></a>.</li>
         <li>Clic droit → <b>Propriétés</b> → <b>Permissions</b> → coche <b>Exécutable</b>.</li>
         <li>Double-clique dessus pour le lancer.</li>
       </ol>
     </td>
     <td>
       <ol>
-        <li>Télécharge <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.8.0/MYRHAL-Launcher-0.8.0-mac.dmg"><b>MYRHAL-Launcher-0.8.0-mac.dmg</b></a>.</li>
+        <li>Télécharge <a href="https://github.com/RoxyFr/myrhal-launcher/releases/download/v0.8.1/MYRHAL-Launcher-0.8.1-mac.dmg"><b>MYRHAL-Launcher-0.8.1-mac.dmg</b></a>.</li>
         <li>Ouvre-le et glisse MYRHAL dans <b>Applications</b>.</li>
         <li>Au premier lancement : clic droit → <b>Ouvrir</b> (l'application n'est pas signée).</li>
       </ol>
