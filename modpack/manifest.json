@@ -182,10 +182,10 @@
       "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/s9SjoFu1/yet_another_config_lib_v3-3.9.7%2B26.3-fabric.jar"
     },
     {
-      "path": "mods/myrhal-client-1.2.1.jar",
-      "sha1": "a9246f5edcaf6145af41e1d83e89ebbf7314e061",
-      "size": 144782,
-      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/myrhal-client-1.2.1.jar"
+      "path": "mods/myrhal-client-1.2.2.jar",
+      "sha1": "cf7ee95ef0ac2ce85ab59b0ca62d423e56e630be",
+      "size": 144829,
+      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/myrhal-client-1.2.2.jar"
     },
     {
       "path": "resourcepacks/A Good Place Sample Pack.zip",

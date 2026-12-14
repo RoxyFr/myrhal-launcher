@@ -38,7 +38,7 @@
     "zoomify-*.jar": "Zoomify"
   },
   "extraMods": [
-    "client-mod/build/libs/myrhal-client-1.2.1.jar"
+    "client-mod/build/libs/myrhal-client-1.2.2.jar"
   ],
   "hiddenMods": [
     "mmorpg"

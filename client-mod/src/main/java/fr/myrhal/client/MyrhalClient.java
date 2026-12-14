@@ -81,11 +81,13 @@ public class MyrhalClient implements ClientModInitializer {
         int right = target.getX() + target.getWidth();
         int shift = target.getHeight() + 4;
         widgets.remove(target);
-        // Ne remonte que les boutons de la colonne centrale (pas le texte
-        // « Copyright Mojang » en bas à droite).
+        // Ne remonte que les boutons de la colonne centrale. Le texte « Copyright Mojang »
+        // reste collé en bas à droite : dans une petite fenêtre il est assez large pour
+        // chevaucher la colonne, d'où le test sur le bas de l'écran.
+        int bottom = screen.height - 20;
         for (AbstractWidget w : widgets) {
             boolean sameColumn = w.getX() < right && w.getX() + w.getWidth() > left;
-            if (w.getY() > y && sameColumn) w.setY(w.getY() - shift);
+            if (w.getY() > y && w.getY() < bottom && sameColumn) w.setY(w.getY() - shift);
         }
     }
 }
