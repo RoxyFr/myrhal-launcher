@@ -2,7 +2,10 @@ import { contextBridge, ipcRenderer } from 'electron';
 
 const api = {
   init: () => ipcRenderer.invoke('init'),
-  access: () => ipcRenderer.invoke('access') as Promise<{ betaRequired: boolean }>,
+  access: () => ipcRenderer.invoke('access') as Promise<{
+    betaRequired: boolean;
+    serverStatus: 'development' | 'beta' | 'open' | 'maintenance' | null;
+  }>,
   betaUnlock: (password: string) => ipcRenderer.invoke('beta-unlock', password) as Promise<boolean>,
   login: () => ipcRenderer.invoke('login'),
   logout: () => ipcRenderer.invoke('logout'),

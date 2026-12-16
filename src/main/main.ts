@@ -3,7 +3,7 @@ import type { ChildProcess as Proc } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CLOSED_MESSAGE, CLOSED_TITLE, betaUnlocked, checkLauncherAccess, unlockBeta, type AccessMode } from './access';
+import { CLOSED_MESSAGE, CLOSED_TITLE, betaUnlocked, checkLauncherAccess, getServerStatus, unlockBeta, type AccessMode } from './access';
 import { login, logout, restore, type Account } from './auth';
 import { CONFIG } from './config';
 import { launchGame } from './launch';
@@ -267,7 +267,7 @@ async function syncShaderFromGame(): Promise<void> {
 }
 
 function registerIpc() {
-  ipcMain.handle('access', async () => ({ betaRequired: await betaLocked() }));
+  ipcMain.handle('access', async () => ({ betaRequired: await betaLocked(), serverStatus: getServerStatus() }));
   ipcMain.handle('beta-unlock', (_e, password: string) => unlockBeta(password));
   ipcMain.handle('init', async () => {
     account = offlineTest ? offlineAccount(offlineTest) : await restore();

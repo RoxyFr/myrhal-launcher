@@ -150,6 +150,7 @@ p { margin: 0; }
   backdrop-filter: blur(6px);
 }
 .point { width: 8px; height: 8px; border-radius: 50%; background: var(--or); box-shadow: 0 0 8px var(--or); animation: pulse 2s ease-in-out infinite; }
+.puce-ouvert .point { background: #6fcf7c; box-shadow: 0 0 8px #6fcf7c; }
 @keyframes pulse { 50% { opacity: .45; } }
 
 .actus-entete { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }

@@ -1,4 +1,1 @@
-- Accès au launcher piloté par le site :
-  - « Bloqué » : le launcher affiche « Launcher temporairement fermé » et se ferme ;
-  - « Bêta-testeurs uniquement » : le launcher demande le mot de passe bêta (une seule fois par ordinateur).
-- Sans connexion au site, le launcher reste utilisable.
+- L'accueil affiche maintenant l'état réel du serveur (« Serveur ouvert »), réglé depuis le site officiel.

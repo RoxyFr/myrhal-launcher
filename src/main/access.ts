@@ -19,6 +19,12 @@ declare const __BETA_HASH__: string;
  */
 export type AccessMode = 'open' | 'beta' | 'closed';
 
+/** État du serveur réglé sur le site (site.json → status) ; null tant qu'il n'est pas connu. */
+export type ServerStatus = 'development' | 'beta' | 'open' | 'maintenance';
+const STATUSES: unknown[] = ['development', 'beta', 'open', 'maintenance'];
+let serverStatus: ServerStatus | null = null;
+export const getServerStatus = () => serverStatus;
+
 export async function checkLauncherAccess(timeoutMs = 6000): Promise<AccessMode> {
   try {
     const res = await fetch(`${CONFIG.siteSettingsUrl}?t=${Date.now()}`, {
@@ -26,7 +32,9 @@ export async function checkLauncherAccess(timeoutMs = 6000): Promise<AccessMode>
       cache: 'no-store',
     });
     if (!res.ok) return 'open';
-    const l = ((await res.json()) as { launcher?: { mode?: unknown; enabled?: unknown } }).launcher;
+    const site = (await res.json()) as { status?: unknown; launcher?: { mode?: unknown; enabled?: unknown } };
+    if (STATUSES.includes(site.status)) serverStatus = site.status as ServerStatus;
+    const l = site.launcher;
     if (l?.mode === 'open' || l?.mode === 'beta' || l?.mode === 'closed') return l.mode;
     return l?.enabled === false ? 'closed' : 'open';
   } catch {

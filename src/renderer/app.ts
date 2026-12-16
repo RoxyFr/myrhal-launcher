@@ -519,7 +519,19 @@ async function main() {
     $('beta-erreur').hidden = false;
     field.select();
   });
-  api.access().then((a) => (a.betaRequired ? showBeta() : undefined)).catch(() => {});
+  api.access().then((a) => {
+    if (a.betaRequired) showBeta();
+    // État du serveur, réglé sur le site ; masqué s'il n'est pas connu.
+    if (!a.serverStatus) return;
+    $('serveur-texte').textContent = {
+      development: 'Serveur en développement',
+      beta: 'Serveur en bêta fermée',
+      open: 'Serveur ouvert',
+      maintenance: 'Serveur en maintenance',
+    }[a.serverStatus];
+    $('puce-serveur').classList.toggle('puce-ouvert', a.serverStatus === 'open');
+    $('puce-serveur').hidden = false;
+  }).catch(() => {});
 
   // Mod protégé supprimé : le jeu ne se lance qu'une fois le message lu.
   api.on('protected-removed', (mods: string[]) => {
