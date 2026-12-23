@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "modpackVersion": "0.4.16",
+  "modpackVersion": "0.4.17",
   "minecraft": "26.3",
   "fabricLoader": "0.20.1",
   "server": {
@@ -108,10 +108,10 @@
       "url": "https://cdn.modrinth.com/data/WKwQAwke/versions/vUThiK23/libjf-26.3.2.jar"
     },
     {
-      "path": "mods/mmorpg-core-1.1.11.jar",
-      "sha1": "fd96a2e2d4a5c7864076b9e35bce85f10a9b4965",
-      "size": 100883497,
-      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/mmorpg-core-1.1.11.jar.bin",
+      "path": "mods/mmorpg-core-1.1.22.jar",
+      "sha1": "5490e6dd63f0b2a4e6d0293b4b9b7bee64ba910f",
+      "size": 106281263,
+      "url": "https://github.com/RoxyFr/myrhal-launcher/releases/download/modpack/mmorpg-core-1.1.22.jar.bin",
       "encrypted": true
     },
     {
